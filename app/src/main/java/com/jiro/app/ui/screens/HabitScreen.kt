@@ -3,7 +3,6 @@ package com.jiro.app.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -21,21 +20,56 @@ import com.jiro.app.ui.theme.*
 fun HabitScreen() {
     val repository = remember { JiroRepository() }
     val completed = remember { mutableStateMapOf<Int, Boolean>() }
-    val done = completed.values.count { it }
+    val done = repository.habits.count { completed[it.id] == true }
+    val total = repository.habits.size
+    val progress = if (total == 0) 0f else done.toFloat() / total
 
-    Column(Modifier.fillMaxSize().background(NavyBackground).padding(horizontal = 20.dp)) {
-        Spacer(Modifier.height(18.dp)); Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Column { Text("Habit Tracker", color = Color.White, fontSize = 20.sp); Text("Small steps. Big changes.", color = MutedText, fontSize = 12.sp) }; Text("▥", color = AccentGrey) }
-        Spacer(Modifier.height(24.dp)); Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) { Column { Text("🔥", fontSize = 22.sp); Text("7", color = Color.White, fontSize = 28.sp) }; Text("↑ +1", color = MutedText, fontSize = 12.sp) }
-        Text("Day streak", color = MutedText, fontSize = 11.sp)
-        Spacer(Modifier.height(18.dp)); Row(Modifier.fillMaxWidth().height(150.dp).padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) { val heights = listOf(56, 88, 76, 64, 92, 126, 140); heights.forEachIndexed { i, h -> Column(horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.width(24.dp).height(h.dp).background(if (i == 6) WarmAccent else AccentGrey.copy(alpha = 0.55f), RoundedCornerShape(4.dp))); Spacer(Modifier.height(8.dp)); Text(listOf("Mon","Tue","Wed","Thu","Fri","Sat","Sun")[i], color = MutedText, fontSize = 9.sp) } } }
-        Spacer(Modifier.height(18.dp)); Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("Today's Habits", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold); Text("$done/3", color = AccentGrey, fontSize = 14.sp) }
-        Spacer(Modifier.height(10.dp))
-        repository.habits.forEach { habit ->
-            val isDone = completed[habit.id] == true
-            Surface(onClick = { completed[habit.id] = !isDone }, color = CardGrey, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(20.dp).border(1.dp, if (isDone) WarmAccent else MutedText, CircleShape).background(if (isDone) WarmAccent else Color.Transparent, CircleShape)); Spacer(Modifier.width(12.dp)); Text(habit.icon, fontSize = 16.sp); Spacer(Modifier.width(10.dp)); Text(habit.title, color = if (isDone) MutedText else Color.White, fontSize = 13.sp) }
+    Column(Modifier.fillMaxSize().background(NavyBackground).padding(horizontal = 22.dp)) {
+        Spacer(Modifier.height(26.dp))
+        Text("YOUR ROUTINE", color = MutedText, fontSize = 10.sp, letterSpacing = 2.sp)
+        Spacer(Modifier.height(7.dp))
+        Text("Build consistency.", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(5.dp))
+        Text("Small actions, repeated daily.", color = MutedText, fontSize = 13.sp)
+        Spacer(Modifier.height(24.dp))
+        Surface(color = CardGrey, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column {
+                        Text("TODAY'S PROGRESS", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                        Spacer(Modifier.height(7.dp))
+                        Text("$done of $total completed", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Text("${(progress * 100).toInt()}%", color = AccentGrey, fontSize = 23.sp, fontWeight = FontWeight.Medium)
+                }
+                Spacer(Modifier.height(16.dp))
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(6.dp), color = AccentGrey, trackColor = Color(0xFF3A4553))
             }
         }
-        Spacer(Modifier.height(10.dp)); Surface(onClick = {}, color = CardGrey.copy(alpha = 0.55f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("＋  Add Habit", modifier = Modifier.padding(14.dp), color = Color.White, fontSize = 13.sp) }
+        Spacer(Modifier.height(28.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Daily habits", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("$done/$total", color = MutedText, fontSize = 12.sp)
+        }
+        Spacer(Modifier.height(12.dp))
+        repository.habits.forEach { habit ->
+            val checked = completed[habit.id] == true
+            Surface(onClick = { completed[habit.id] = !checked }, color = if (checked) Color(0xFF26313C) else CardGrey, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                Row(Modifier.padding(horizontal = 15.dp, vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(habit.icon, fontSize = 19.sp)
+                    Spacer(Modifier.width(13.dp))
+                    Text(habit.title, modifier = Modifier.weight(1f), color = if (checked) MutedText else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Box(Modifier.size(23.dp).border(1.dp, if (checked) AccentGrey else Color(0xFF697584), CircleShape).background(if (checked) AccentGrey else Color.Transparent, CircleShape), contentAlignment = Alignment.Center) {
+                        if (checked) Text("✓", color = NavyBackground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        OutlinedButton(onClick = { }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF465160)), colors = ButtonDefaults.outlinedButtonColors(contentColor = AccentGrey)) {
+            Text("+   Add a habit", fontSize = 13.sp)
+        }
+        Spacer(Modifier.weight(1f))
+        Text("Consistency beats intensity.", color = MutedText, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 20.dp))
     }
 }
