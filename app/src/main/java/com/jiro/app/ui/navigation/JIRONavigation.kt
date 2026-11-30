@@ -1,0 +1,53 @@
+package com.jiro.app.ui.navigation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Timer
+import androidx.navigation.compose.*
+import com.jiro.app.ui.screens.*
+import com.jiro.app.ui.theme.NavyBackground
+
+private data class NavItem(val route: String, val label: String, val icon: ImageVector)
+
+@Composable
+fun JIRONavigation() {
+    val nav = rememberNavController()
+    var authenticated by remember { mutableStateOf(false) }
+    var route by remember { mutableStateOf("welcome") }
+
+    if (!authenticated) {
+        WelcomeScreen(onContinue = { authenticated = true })
+        return
+    }
+
+    val items = listOf(
+        NavItem("focus", "Focus", Icons.Rounded.Timer),
+        NavItem("habit", "Habit", Icons.Rounded.BarChart),
+        NavItem("schedule", "Schedule", Icons.Rounded.CalendarMonth)
+    )
+
+    Scaffold(containerColor = NavyBackground, bottomBar = {
+        NavigationBar(containerColor = NavyBackground, tonalElevation = 0.dp) {
+            val current by nav.currentBackStackEntryAsState()
+            val selected = current?.destination?.route
+            items.forEach { item ->
+                NavigationBarItem(selected = selected == item.route, onClick = { nav.navigate(item.route) {
+                    popUpTo(nav.graph.startDestinationId) { saveState = true }; launchSingleTop = true; restoreState = true
+                } }, icon = { Icon(item.icon, null) }, label = { Text(item.label) })
+            }
+        }
+    }) { padding ->
+        NavHost(navController = nav, startDestination = "focus", modifier = Modifier.padding(padding)) {
+            composable("focus") { FocusScreen() }
+            composable("habit") { HabitScreen() }
+            composable("schedule") { ScheduleScreen() }
+        }
+    }
+}
