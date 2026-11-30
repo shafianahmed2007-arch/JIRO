@@ -1,7 +1,6 @@
 package com.jiro.app.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -18,16 +17,28 @@ import com.jiro.app.ui.theme.*
 
 @Composable
 fun WelcomeScreen(onContinue: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF20283A), NavyBackground))).padding(horizontal = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(72.dp)); Text("JIRO", color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Light, letterSpacing = 12.sp)
-        Text("A product by B Lab", color = MutedText, fontSize = 12.sp)
-        Spacer(Modifier.weight(1f)); Text("Productivity with\nzero distraction.", color = Color.White, fontSize = 18.sp, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(48.dp)); Text("Focus today,\nBuid a better tomorrow.", color = MutedText, fontSize = 13.sp, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(46.dp))
-        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(26.dp), colors = ButtonDefaults.buttonColors(containerColor = AccentGrey, contentColor = NavyBackground)) { Text("Sign Up") }
-        Spacer(Modifier.height(12.dp)); OutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(26.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)) { Text("Log In") }
-        Spacer(Modifier.height(18.dp)); Text("or continue with", color = MutedText, fontSize = 12.sp)
-        Spacer(Modifier.height(18.dp)); Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) { listOf("G", "f").forEach { Text(it, color = if (it == "G") Color(0xFF4285F4) else Color(0xFF1877F2), fontSize = 22.sp, fontWeight = FontWeight.Bold) } }
-        Spacer(Modifier.height(30.dp)); Text("Focus. Grow. Better You.", color = MutedText, fontSize = 11.sp); Spacer(Modifier.height(24.dp))
+    Column(
+        modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF202A38), NavyBackground))).padding(horizontal = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(Modifier.height(76.dp))
+        Text("JIRO", color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Light, letterSpacing = 10.sp)
+        Spacer(Modifier.height(8.dp))
+        Text("A B LAB PRODUCT", color = MutedText, fontSize = 10.sp, letterSpacing = 2.sp)
+        Spacer(Modifier.weight(1f))
+        Text("Make space\nfor what matters.", color = Color.White, fontSize = 34.sp, lineHeight = 42.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(14.dp))
+        Text("Focus on your goals. Build better routines.\nMove forward, one day at a time.", color = MutedText, fontSize = 13.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
+        Spacer(Modifier.weight(1f))
+        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = AccentGrey, contentColor = NavyBackground)) {
+            Text("Get started", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF465160))) {
+            Text("I already have an account", fontSize = 13.sp)
+        }
+        Spacer(Modifier.height(30.dp))
+        Text("FOCUS  ·  GROW  ·  REPEAT", color = MutedText, fontSize = 9.sp, letterSpacing = 2.sp)
+        Spacer(Modifier.height(26.dp))
     }
 }
