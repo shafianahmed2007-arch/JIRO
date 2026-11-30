@@ -1,7 +1,6 @@
 package com.jiro.app.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,15 +18,59 @@ import com.jiro.app.ui.theme.*
 @Composable
 fun ScheduleScreen() {
     val repository = remember { JiroRepository() }
-    val enabled = remember { mutableStateMapOf(1 to true) }
+    val enabled = remember { mutableStateMapOf<Int, Boolean>() }
 
-    Column(Modifier.fillMaxSize().background(NavyBackground).padding(horizontal = 20.dp)) {
-        Spacer(Modifier.height(18.dp)); Text("Scheduling", color = Color.White, fontSize = 20.sp); Text("Plan ahead. Stay consistent.", color = MutedText, fontSize = 12.sp)
-        Spacer(Modifier.height(24.dp)); Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { listOf("Mon\n21","Tue\n22","Wed\n23","Thu\n24","Fri\n25").forEachIndexed { i, day -> Surface(shape = RoundedCornerShape(12.dp), color = if (i == 2) AccentGrey else CardGrey, modifier = Modifier.size(54.dp)) { Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) { Text(day, color = if (i == 2) NavyBackground else MutedText, textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontSize = 12.sp) } } } }
-        Spacer(Modifier.height(18.dp)); Surface(color = CardGrey, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) { Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp).background(WarmAccent, CircleShape)); Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Text("Study Session", color = Color.White, fontSize = 14.sp); Text("3:00 PM – 5:00 PM", color = MutedText, fontSize = 11.sp) }; Switch(checked = enabled[1] != false, onCheckedChange = { enabled[1] = it }, colors = SwitchDefaults.colors(checkedTrackColor = WarmAccent)) } }
-        Spacer(Modifier.height(12.dp)); OutlinedButton(onClick = {}, modifier = Modifier.fillMaxWidth().height(44.dp), shape = RoundedCornerShape(12.dp), border = androidx.compose.foundation.BorderStroke(1.dp, CardGrey)) { Text("＋  Add Schedule", color = Color.White) }
-        Spacer(Modifier.height(24.dp)); Text("Upcoming", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        repository.schedules.drop(1).forEach { schedule -> Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp).background(WarmAccent, CircleShape)); Spacer(Modifier.width(12.dp)); Column { Text(schedule.title, color = Color.White, fontSize = 13.sp); Text(schedule.time, color = MutedText, fontSize = 11.sp) } } }
-        Spacer(Modifier.weight(1f)); Text("A focused mind\nbuilds a greater future.", color = MutedText, fontSize = 12.sp, modifier = Modifier.padding(bottom = 18.dp))
+    Column(Modifier.fillMaxSize().background(NavyBackground).padding(horizontal = 22.dp)) {
+        Spacer(Modifier.height(26.dp))
+        Text("PLANNER", color = MutedText, fontSize = 10.sp, letterSpacing = 2.sp)
+        Spacer(Modifier.height(7.dp))
+        Text("Plan your day.", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(5.dp))
+        Text("Give your priorities a place.", color = MutedText, fontSize = 13.sp)
+        Spacer(Modifier.height(26.dp))
+        Surface(color = CardGrey, shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 16.dp, horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                listOf("MON" to "24", "TUE" to "25", "WED" to "26", "THU" to "27", "FRI" to "28").forEachIndexed { index, pair ->
+                    val selected = index == 2
+                    Column(Modifier.background(if (selected) AccentGrey else Color.Transparent, RoundedCornerShape(12.dp)).padding(horizontal = 9.dp, vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(pair.first, color = if (selected) NavyBackground else MutedText, fontSize = 9.sp)
+                        Spacer(Modifier.height(5.dp))
+                        Text(pair.second, color = if (selected) NavyBackground else Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(27.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Your schedule", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("${repository.schedules.size} PLANNED", color = MutedText, fontSize = 9.sp, letterSpacing = 1.sp)
+        }
+        Spacer(Modifier.height(13.dp))
+        repository.schedules.forEachIndexed { index, schedule ->
+            val isEnabled = enabled[schedule.id] ?: true
+            Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(9.dp).background(if (isEnabled) AccentGrey else Color(0xFF566170), CircleShape))
+                    if (index != repository.schedules.lastIndex) Box(Modifier.width(1.dp).height(48.dp).background(Color(0xFF394451)))
+                }
+                Spacer(Modifier.width(15.dp))
+                Surface(color = CardGrey, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f)) {
+                    Row(Modifier.padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(schedule.title, color = if (isEnabled) Color.White else MutedText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Spacer(Modifier.height(5.dp))
+                            Text(schedule.time, color = MutedText, fontSize = 11.sp)
+                        }
+                        Switch(checked = isEnabled, onCheckedChange = { enabled[schedule.id] = it }, colors = SwitchDefaults.colors(checkedThumbColor = NavyBackground, checkedTrackColor = AccentGrey))
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(15.dp))
+        OutlinedButton(onClick = { }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF465160)), colors = ButtonDefaults.outlinedButtonColors(contentColor = AccentGrey)) {
+            Text("+   Add schedule", fontSize = 13.sp)
+        }
+        Spacer(Modifier.weight(1f))
+        Text("Make time for what matters.", color = MutedText, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 20.dp))
     }
 }
