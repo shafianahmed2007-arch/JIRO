@@ -28,7 +28,7 @@ fun JIRONavigation() {
     var route by remember { mutableStateOf("welcome") }
 
     if (!authenticated) {
-        WelcomeScreen(onContinue = { authenticated = true })
+        WelcomeScreen()
         return
     }
 
