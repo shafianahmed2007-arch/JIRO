@@ -1,5 +1,4 @@
 package com.jiro.app.ui.screens
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -9,67 +8,50 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jiro.app.data.repository.JiroRepository
-import com.jiro.app.ui.theme.*
 
-@Composable
-fun HabitScreen() {
-    val repository = remember { JiroRepository() }
-    val completed = remember { mutableStateMapOf<Int, Boolean>() }
-    val done = repository.habits.count { completed[it.id] == true }
-    val total = repository.habits.size
-    val progress = if (total == 0) 0f else done.toFloat() / total
-
-    Column(Modifier.fillMaxSize().background(NavyBackground).padding(horizontal = 22.dp)) {
-        Spacer(Modifier.height(26.dp))
-        Text("YOUR ROUTINE", color = MutedText, fontSize = 10.sp, letterSpacing = 2.sp)
-        Spacer(Modifier.height(7.dp))
-        Text("Build consistency.", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(5.dp))
-        Text("Small actions, repeated daily.", color = MutedText, fontSize = 13.sp)
-        Spacer(Modifier.height(24.dp))
-        Surface(color = CardGrey, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(18.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column {
-                        Text("TODAY'S PROGRESS", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                        Spacer(Modifier.height(7.dp))
-                        Text("$done of $total completed", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    Text("${(progress * 100).toInt()}%", color = AccentGrey, fontSize = 23.sp, fontWeight = FontWeight.Medium)
-                }
-                Spacer(Modifier.height(16.dp))
-                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(6.dp), color = AccentGrey, trackColor = Color(0xFF3A4553))
-            }
-        }
-        Spacer(Modifier.height(28.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Daily habits", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            Text("$done/$total", color = MutedText, fontSize = 12.sp)
-        }
-        Spacer(Modifier.height(12.dp))
-        repository.habits.forEach { habit ->
-            val checked = completed[habit.id] == true
-            Surface(onClick = { completed[habit.id] = !checked }, color = if (checked) Color(0xFF26313C) else CardGrey, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                Row(Modifier.padding(horizontal = 15.dp, vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(habit.icon, fontSize = 19.sp)
-                    Spacer(Modifier.width(13.dp))
-                    Text(habit.title, modifier = Modifier.weight(1f), color = if (checked) MutedText else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                    Box(Modifier.size(23.dp).border(1.dp, if (checked) AccentGrey else Color(0xFF697584), CircleShape).background(if (checked) AccentGrey else Color.Transparent, CircleShape), contentAlignment = Alignment.Center) {
-                        if (checked) Text("✓", color = NavyBackground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(18.dp))
-        OutlinedButton(onClick = { }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF465160)), colors = ButtonDefaults.outlinedButtonColors(contentColor = AccentGrey)) {
-            Text("+   Add a habit", fontSize = 13.sp)
-        }
-        Spacer(Modifier.weight(1f))
-        Text("Consistency beats intensity.", color = MutedText, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 20.dp))
+@Composable fun HabitScreen() {
+ var goal by remember { mutableIntStateOf(2) }
+ var marked by remember { mutableStateOf(false) }
+ Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF243A55),Color(0xFF101A2D)))).padding(horizontal=22.dp)) {
+  Spacer(Modifier.height(26.dp))
+  Text("YOUR CONSISTENCY",color=Color(0xFF9AAABD),fontSize=10.sp,letterSpacing=2.sp)
+  Spacer(Modifier.height(7.dp))
+  Text("One habit. Real progress.",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.SemiBold)
+  Text("Build the ability to protect your focus.",color=Color(0xFF9AAABD),fontSize=13.sp)
+  Spacer(Modifier.height(24.dp))
+  Surface(color=Color(0x332D4058),shape=RoundedCornerShape(24.dp),modifier=Modifier.fillMaxWidth().border(1.dp,Color(0x33FFFFFF),RoundedCornerShape(24.dp))) {
+   Column(Modifier.padding(20.dp)) {
+    Row(verticalAlignment=Alignment.CenterVertically) {
+     Box(Modifier.size(42.dp).background(Color(0x33FFFFFF),CircleShape),contentAlignment=Alignment.Center){Text("◷",color=Color.White,fontSize=22.sp)}
+     Spacer(Modifier.width(12.dp))
+     Column(Modifier.weight(1f)){Text("DAILY FOCUS",color=Color(0xFF9AAABD),fontSize=10.sp,letterSpacing=1.5.sp);Text("Stay distraction-free",color=Color.White,fontSize=16.sp,fontWeight=FontWeight.SemiBold)}
+     Text(if(marked)"DONE" else "TODAY",color=Color(0xFF9AAABD),fontSize=10.sp)
     }
+    Spacer(Modifier.height(24.dp))
+    Text("${goal} hours",color=Color.White,fontSize=38.sp,fontWeight=FontWeight.Light)
+    Text("Daily focus target",color=Color(0xFF9AAABD),fontSize=12.sp)
+    Spacer(Modifier.height(18.dp))
+    LinearProgressIndicator(progress={if(marked)1f else 0f},modifier=Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),color=Color(0xFFD5DCE5),trackColor=Color(0x445A6D84))
+    Spacer(Modifier.height(12.dp))
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(if(marked)"Daily target completed" else "Keep your focus session going",color=Color(0xFF9AAABD),fontSize=11.sp);Text(if(marked)"100%" else "0%",color=Color.White,fontSize=11.sp)}
+   }
+  }
+  Spacer(Modifier.height(22.dp))
+  Text("DAILY TARGET",color=Color(0xFF9AAABD),fontSize=10.sp,letterSpacing=1.5.sp)
+  Spacer(Modifier.height(10.dp))
+  Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+   listOf(1,2,3,4).forEach { h -> Surface(onClick={goal=h;marked=false},color=if(goal==h)Color(0xFFD5DCE5) else Color(0x332D4058),shape=RoundedCornerShape(13.dp),modifier=Modifier.weight(1f).height(48.dp).border(1.dp,Color(0x33FFFFFF),RoundedCornerShape(13.dp))) {Box(contentAlignment=Alignment.Center){Text("${h}h",color=if(goal==h)Color(0xFF101A2D) else Color.White,fontWeight=FontWeight.SemiBold)}}}
+  }
+  Spacer(Modifier.height(20.dp))
+  Surface(color=Color(0x22FFFFFF),shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth()) {Column(Modifier.padding(17.dp)){Text("YOUR RULE",color=Color(0xFF9AAABD),fontSize=10.sp,letterSpacing=1.5.sp);Spacer(Modifier.height(7.dp));Text("Keep your phone away. Let your attention do the work.",color=Color.White,fontSize=14.sp,lineHeight=21.sp)}}
+  Spacer(Modifier.weight(1f))
+  OutlinedButton(onClick={marked=!marked},modifier=Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(16.dp),border=androidx.compose.foundation.BorderStroke(1.dp,Color(0x66FFFFFF)),colors=ButtonDefaults.outlinedButtonColors(contentColor=Color.White)){Text(if(marked)"Undo completion" else "Mark today's target complete")}
+  Spacer(Modifier.height(20.dp))
+ }
 }
