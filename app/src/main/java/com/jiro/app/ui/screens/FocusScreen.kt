@@ -3,6 +3,9 @@ package com.jiro.app.ui.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -27,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -56,6 +60,9 @@ fun FocusScreen() {
     var remaining by remember { mutableIntStateOf(25 * 60) }
     val progress = if (totalSeconds <= 0) 0f else remaining.toFloat() / totalSeconds
     val animatedProgress by animateFloatAsState(progress, tween(700, easing = FastOutSlowInEasing), label = "focusProgress")
+    val ambientMotion = rememberInfiniteTransition(label = "ambientMotion")
+    val shapePhase by ambientMotion.animateFloat(0f, 1f, infiniteRepeatable(tween(18000, easing = androidx.compose.animation.core.LinearEasing), RepeatMode.Reverse), label = "shapePhase")
+    val wavePhase by ambientMotion.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = androidx.compose.animation.core.LinearEasing), RepeatMode.Restart), label = "wavePhase")
 
     LaunchedEffect(running, remaining) {
         if (running && remaining > 0) {
@@ -111,12 +118,14 @@ fun FocusScreen() {
             drawCircle(Brush.radialGradient(listOf(Color(0xFF09245F).copy(.26f), Color.Transparent), Offset(w, h), w * .72f), w * .72f, Offset(w, h))
 
             // Very subtle geometric accents, matching the Welcome / Get Started atmosphere.
-            drawCircle(Color(0xFF568BFF).copy(alpha = .045f), radius = w * .24f, center = Offset(w * .96f, h * .18f), style = Stroke(width = 1.2.dp.toPx()))
-            drawCircle(Color(0xFF568BFF).copy(alpha = .035f), radius = w * .34f, center = Offset(w * .96f, h * .18f), style = Stroke(width = 1.dp.toPx()))
-            drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .035f), topLeft = Offset(w * .05f, h * .48f), size = androidx.compose.ui.geometry.Size(w * .22f, w * .22f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
-            drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .03f), topLeft = Offset(w * .78f, h * .68f), size = androidx.compose.ui.geometry.Size(w * .15f, w * .15f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
-            drawCircle(Color(0xFF8CB8FF).copy(alpha = .07f), radius = 2.dp.toPx(), center = Offset(w * .13f, h * .34f))
-            drawCircle(Color(0xFF8CB8FF).copy(alpha = .06f), radius = 2.dp.toPx(), center = Offset(w * .86f, h * .52f))
+            drawCircle(Color(0xFF568BFF).copy(alpha = .045f), radius = w * .24f, center = Offset(w * (.96f - .035f * shapePhase), h * (.18f + .025f * shapePhase)), style = Stroke(width = 1.2.dp.toPx()))
+            drawCircle(Color(0xFF568BFF).copy(alpha = .035f), radius = w * .34f, center = Offset(w * (.96f - .035f * shapePhase), h * (.18f + .025f * shapePhase)), style = Stroke(width = 1.dp.toPx()))
+            rotate(degrees = shapePhase * 18f, pivot = Offset(w * .16f, h * .58f)) {
+                drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .035f), topLeft = Offset(w * .05f, h * .48f), size = androidx.compose.ui.geometry.Size(w * .22f, w * .22f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
+            }
+            drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .03f), topLeft = Offset(w * (.78f + .025f * shapePhase), h * (.68f - .025f * shapePhase)), size = androidx.compose.ui.geometry.Size(w * .15f, w * .15f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
+            drawCircle(Color(0xFF8CB8FF).copy(alpha = .07f), radius = 2.dp.toPx(), center = Offset(w * .13f, h * (.34f + .025f * shapePhase)))
+            drawCircle(Color(0xFF8CB8FF).copy(alpha = .06f), radius = 2.dp.toPx(), center = Offset(w * .86f, h * (.52f - .02f * shapePhase)))
         }
 
         Column(
@@ -124,7 +133,7 @@ fun FocusScreen() {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(Modifier.fillMaxWidth().height(42.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("JIRO", color = FocusText, fontFamily = FocusPixel, fontSize = 19.sp, letterSpacing = 3.sp)
+                Text("JIRO", color = FocusText, fontFamily = FocusPixel, fontSize = 23.sp, letterSpacing = 3.5.sp)
                 Spacer(Modifier.weight(1f))
                 Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF101D42)).border(1.dp, Color(0xFF3458B8), CircleShape), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = FocusText, modifier = Modifier.size(18.dp))
@@ -132,28 +141,6 @@ fun FocusScreen() {
             }
 
             Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
-
-            Row(
-                Modifier.fillMaxWidth().height(42.dp).clip(CircleShape).background(Color(0xFF0A1530)).border(1.dp, Color(0xFF1B3268), CircleShape).padding(3.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ModeTab("Pomodoro", pomodoro, Modifier.weight(1f), !running && !completed) { applyPomodoro() }
-                ModeTab("Custom", !pomodoro, Modifier.weight(1f), !running && !completed) { pomodoro = false; completed = false }
-            }
-
-            if (!pomodoro && !running && !completed) {
-                Spacer(Modifier.height(10.dp))
-                CustomDurationPicker(
-                    hours = customHours,
-                    minutes = customMinutes,
-                    onHours = { customHours = it.coerceIn(0, 99) },
-                    onMinutes = { customMinutes = it.coerceIn(0, 59) }
-                )
-                Spacer(Modifier.height(8.dp))
-                TextButton(onClick = { applyCustom() }) { Text("Apply duration", color = FocusBright, fontSize = 12.sp) }
-            } else {
-                Spacer(Modifier.height(8.dp))
-            }
 
             Row(
                 Modifier.clip(CircleShape).background(Color(0xFF08132C)).border(1.dp, Color(0xFF1D3979), CircleShape).padding(3.dp),
@@ -171,8 +158,8 @@ fun FocusScreen() {
                 // Calculate from both axes so the timer always remains a true 1:1 circle.
                 val diameter = minOf(
                     (availableWidth - 72.dp).coerceAtLeast(180.dp),
-                    availableHeight * 0.37f
-                ).coerceIn(180.dp, 292.dp)
+                    availableHeight * 0.41f
+                ).coerceIn(190.dp, 320.dp)
                 Box(Modifier.width(diameter).aspectRatio(1f), contentAlignment = Alignment.Center) {
                     if (liquidMode) {
                         Box(
@@ -184,7 +171,7 @@ fun FocusScreen() {
                         ) {
                             Canvas(Modifier.fillMaxSize()) {
                                 val fillHeight = size.height * (1f - animatedProgress)
-                                val waveY = fillHeight
+                                val waveY = fillHeight + kotlin.math.sin((wavePhase * 2f * Math.PI).toFloat()) * 5.dp.toPx()
                                 drawRect(
                                     brush = Brush.verticalGradient(listOf(Color(0xFF8CB9FF), Color(0xFF2865FF), Color(0xFF1036A8))),
                                     topLeft = Offset(0f, waveY),
@@ -192,7 +179,7 @@ fun FocusScreen() {
                                 )
                                 val wavePath = androidx.compose.ui.graphics.Path().apply {
                                     moveTo(0f, waveY)
-                                    cubicTo(size.width * .22f, waveY - 18f, size.width * .38f, waveY + 17f, size.width * .58f, waveY)
+                                    cubicTo(size.width * .22f, waveY - 18f + kotlin.math.sin(wavePhase * 6.28f).toFloat() * 5.dp.toPx(), size.width * .38f, waveY + 17f, size.width * .58f, waveY)
                                     cubicTo(size.width * .76f, waveY - 14f, size.width * .88f, waveY + 8f, size.width, waveY - 2f)
                                     lineTo(size.width, waveY + 5f)
                                     lineTo(0f, waveY + 5f)
@@ -219,6 +206,28 @@ fun FocusScreen() {
                     }
                 }
 
+                Spacer(Modifier.height(16.dp))
+            Row(
+                Modifier.fillMaxWidth().height(42.dp).clip(CircleShape).background(Color(0xFF0A1530)).border(1.dp, Color(0xFF1B3268), CircleShape).padding(3.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ModeTab("Pomodoro", pomodoro, Modifier.weight(1f), !running && !completed) { applyPomodoro() }
+                ModeTab("Custom", !pomodoro, Modifier.weight(1f), !running && !completed) { pomodoro = false; completed = false }
+            }
+
+            if (!pomodoro && !running && !completed) {
+                Spacer(Modifier.height(10.dp))
+                CustomDurationPicker(
+                    hours = customHours,
+                    minutes = customMinutes,
+                    onHours = { customHours = it.coerceIn(0, 99) },
+                    onMinutes = { customMinutes = it.coerceIn(0, 59) }
+                )
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = { applyCustom() }) { Text("Apply duration", color = FocusBright, fontSize = 12.sp) }
+            } else {
+                Spacer(Modifier.height(8.dp))
+            }
                 Spacer(Modifier.height(14.dp))
                 if (pomodoro) {
                     Text(if (isBreak) "5 min Break" else "25 min Focus  •  5 min Break", color = FocusMuted, fontSize = 12.sp)
@@ -294,15 +303,16 @@ private fun NumberWheel(value: Int, unit: String, down: () -> Unit, up: () -> Un
 
 @Composable
 private fun TimerText(seconds: Int, isBreak: Boolean, liquid: Boolean) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(if (isBreak) "BREAK" else "", color = if (liquid && seconds < 60) FocusBg else FocusMuted, fontSize = 9.sp, letterSpacing = 2.sp)
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(
             "%02d:%02d".format(seconds / 60, seconds % 60),
-            color = if (liquid && seconds.toFloat() / (25 * 60) < .2f) Color.White else FocusText,
+            color = FocusText,
             fontFamily = FocusPixel,
-            fontSize = 37.sp,
-            letterSpacing = 1.5.sp
+            fontSize = 48.sp,
+            letterSpacing = 2.sp,
+            maxLines = 1
         )
+        if (isBreak) Text("BREAK", modifier = Modifier.align(Alignment.Center).offset(y = 42.dp), color = FocusMuted, fontSize = 9.sp, letterSpacing = 2.sp)
     }
 }
 
