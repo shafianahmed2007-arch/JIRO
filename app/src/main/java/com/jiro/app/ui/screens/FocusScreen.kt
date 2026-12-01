@@ -102,6 +102,7 @@ fun FocusScreen() {
         Modifier.fillMaxSize().background(FocusBg)
     ) {
         val compact = maxHeight < 700.dp
+        val availableWidth = maxWidth
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
@@ -158,7 +159,7 @@ fun FocusScreen() {
             if (completed) {
                 CompletionContent(onDone = { reset() })
             } else {
-                val diameter = (maxWidth - 72.dp).coerceIn(218.dp, if (compact) 260.dp else 292.dp)
+                val diameter = (availableWidth - 72.dp).coerceIn(218.dp, if (compact) 260.dp else 292.dp)
                 Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
                     if (liquidMode) {
                         Box(
