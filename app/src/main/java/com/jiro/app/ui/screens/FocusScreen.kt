@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -93,7 +94,7 @@ private val Accent=Color(0xFFD5DCE5)
      }
     } else {
      Box(Modifier.width(d*.78f).height(d*1.08f).clip(RoundedCornerShape(42.dp)).background(Color(0x443D5C7C)).border(1.dp,Color(0x66FFFFFF),RoundedCornerShape(42.dp)),contentAlignment=Alignment.Center) {
-      Box(Modifier.fillMaxWidth().fillMaxHeight(1f-animated).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color(0xFF6D8EAD),Color(0xFFB8C8D9)))))
+      Box(Modifier.fillMaxWidth().fillMaxHeight(animated).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color(0xFF6D8EAD),Color(0xFFB8C8D9)))))
       TimerDigits(remaining,running,isBreak)
      }
     }
@@ -110,7 +111,7 @@ private val Accent=Color(0xFFD5DCE5)
  Column(horizontalAlignment=Alignment.CenterHorizontally) {
   Text(if(isBreak)"BREAK TIME" else "TIME LEFT",color=Muted,fontSize=10.sp,letterSpacing=2.sp)
   Spacer(Modifier.height(10.dp))
-  Text("%02d:%02d".format(seconds/60,seconds%60),color=White,fontSize=48.sp,fontWeight=FontWeight.Light,letterSpacing=(-1).sp)
+  Text("%02d:%02d".format(seconds/60,seconds%60),color=White,fontSize=48.sp,fontWeight=FontWeight.Light,fontFamily=FontFamily.Monospace,letterSpacing=(-1).sp)
   Spacer(Modifier.height(7.dp));Text(if(running)"Stay in the zone" else "Ready when you are",color=Muted,fontSize=12.sp)
  }
 }
