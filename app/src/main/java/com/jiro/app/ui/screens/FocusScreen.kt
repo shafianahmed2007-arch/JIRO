@@ -103,6 +103,7 @@ fun FocusScreen() {
     ) {
         val compact = maxHeight < 700.dp
         val availableWidth = maxWidth
+        val availableHeight = maxHeight
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
@@ -162,7 +163,7 @@ fun FocusScreen() {
                 // Calculate from both axes so the timer always remains a true 1:1 circle.
                 val diameter = minOf(
                     (availableWidth - 72.dp).coerceAtLeast(180.dp),
-                    maxHeight * 0.37f
+                    availableHeight * 0.37f
                 ).coerceIn(180.dp, 292.dp)
                 Box(Modifier.width(diameter).aspectRatio(1f), contentAlignment = Alignment.Center) {
                     if (liquidMode) {
