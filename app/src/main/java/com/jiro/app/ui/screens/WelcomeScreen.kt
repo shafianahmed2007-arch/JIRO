@@ -76,7 +76,7 @@ fun WelcomeScreen() {
                 }
             }
 
-            Spacer(Modifier.height(if (signUp) 46.dp else 72.dp))
+            Spacer(Modifier.height(if (signUp) 24.dp else 30.dp))
             Text(
                 "JIRO",
                 color = Color.White,
@@ -91,7 +91,7 @@ fun WelcomeScreen() {
                 Text("B-Lab", color = Color(0xFFE5EAF5), fontSize = 11.sp, letterSpacing = 1.sp)
             }
 
-            Spacer(Modifier.height(if (signUp) 64.dp else 92.dp))
+            Spacer(Modifier.height(if (signUp) 34.dp else 40.dp))
 
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
@@ -111,11 +111,11 @@ fun WelcomeScreen() {
                 )
             }
 
-            Spacer(Modifier.height(30.dp))
+            Spacer(Modifier.height(22.dp))
 
             if (signUp) {
                 AuthInput("Full Name", Icons.Outlined.PersonOutline)
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(10.dp))
             }
             AuthInput("Email address", Icons.Outlined.Email)
             Spacer(Modifier.height(14.dp))
@@ -129,7 +129,7 @@ fun WelcomeScreen() {
                 }
             }
 
-            Spacer(Modifier.height(36.dp))
+            Spacer(Modifier.height(22.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -152,7 +152,7 @@ fun WelcomeScreen() {
                 Icon(Icons.Outlined.ArrowForward, null, tint = Color.White, modifier = Modifier.size(25.dp))
             }
 
-            Spacer(Modifier.height(34.dp))
+            Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Box(Modifier.weight(1f).height(1.dp).background(Line))
                 Text("  or continue with  ", color = Muted, fontSize = 12.sp)
