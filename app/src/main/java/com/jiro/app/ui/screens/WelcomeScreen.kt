@@ -1,6 +1,6 @@
 package com.jiro.app.ui.screens
-
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -13,32 +13,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jiro.app.ui.theme.*
 
-@Composable
-fun WelcomeScreen(onContinue: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF202A38), NavyBackground))).padding(horizontal = 28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(Modifier.height(76.dp))
-        Text("JIRO", color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Light, letterSpacing = 10.sp)
-        Spacer(Modifier.height(8.dp))
-        Text("A B LAB PRODUCT", color = MutedText, fontSize = 10.sp, letterSpacing = 2.sp)
-        Spacer(Modifier.weight(1f))
-        Text("Make space\nfor what matters.", color = Color.White, fontSize = 34.sp, lineHeight = 42.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(14.dp))
-        Text("Focus on your goals. Build better routines.\nMove forward, one day at a time.", color = MutedText, fontSize = 13.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
-        Spacer(Modifier.weight(1f))
-        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = AccentGrey, contentColor = NavyBackground)) {
-            Text("Get started", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-        }
-        Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF465160))) {
-            Text("I already have an account", fontSize = 13.sp)
-        }
-        Spacer(Modifier.height(30.dp))
-        Text("FOCUS  ·  GROW  ·  REPEAT", color = MutedText, fontSize = 9.sp, letterSpacing = 2.sp)
-        Spacer(Modifier.height(26.dp))
-    }
+@Composable fun WelcomeScreen(onContinue:()->Unit) {
+ Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF263E5B),Color(0xFF101A2D),Color(0xFF080D16)))).padding(horizontal=28.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+  Spacer(Modifier.height(82.dp))
+  Text("JIRO",color=Color.White,fontSize=38.sp,fontWeight=FontWeight.Light,letterSpacing=10.sp)
+  Spacer(Modifier.height(8.dp))
+  Text("A product by B - Lab",color=Color(0xFFB7C3D2),fontSize=11.sp,letterSpacing=1.5.sp)
+  Spacer(Modifier.weight(1f))
+  Text("Focus without\ndistraction.",color=Color.White,fontSize=34.sp,lineHeight=42.sp,fontWeight=FontWeight.Medium,textAlign=TextAlign.Center)
+  Spacer(Modifier.height(13.dp))
+  Text("Make room for what matters.\nBuild focus, one session at a time.",color=Color(0xFF9AAABD),fontSize=13.sp,lineHeight=21.sp,textAlign=TextAlign.Center)
+  Spacer(Modifier.weight(1f))
+  Button(onClick=onContinue,modifier=Modifier.fillMaxWidth().height(54.dp),shape=RoundedCornerShape(17.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFD5DCE5),contentColor=Color(0xFF101A2D))){Text("Continue with Google",fontSize=14.sp,fontWeight=FontWeight.SemiBold)}
+  Spacer(Modifier.height(11.dp))
+  OutlinedButton(onClick=onContinue,modifier=Modifier.fillMaxWidth().height(54.dp),shape=RoundedCornerShape(17.dp),border=androidx.compose.foundation.BorderStroke(1.dp,Color(0x66FFFFFF)),colors=ButtonDefaults.outlinedButtonColors(contentColor=Color.White)){Text("Continue with Facebook",fontSize=13.sp)}
+  Spacer(Modifier.height(11.dp))
+  TextButton(onClick=onContinue){Text("Continue with email",color=Color(0xFFB7C3D2),fontSize=13.sp)}
+  Spacer(Modifier.height(26.dp))
+  Text("FOCUS  ·  GROW  ·  REPEAT",color=Color(0xFF8293A8),fontSize=9.sp,letterSpacing=2.sp)
+  Spacer(Modifier.height(25.dp))
+ }
 }
