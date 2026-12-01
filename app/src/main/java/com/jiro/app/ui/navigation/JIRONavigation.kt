@@ -3,6 +3,8 @@ package com.jiro.app.ui.navigation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -51,6 +53,7 @@ fun JIRONavigation() {
         bottomBar = {
             NavigationBar(
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp).height(66.dp)
+                    .shadow(18.dp, RoundedCornerShape(26.dp), ambientColor = Color(0xFF2865FF).copy(alpha = .20f), spotColor = Color(0xFF2865FF).copy(alpha = .13f))
                     .clip(RoundedCornerShape(26.dp))
                     .border(1.dp, Color(0xFF294B9B), RoundedCornerShape(26.dp)),
                 containerColor = Color(0xFF07132D),
@@ -80,7 +83,7 @@ fun JIRONavigation() {
                             unselectedIconColor = Color(0xFF9AAED0),
                             unselectedTextColor = Color(0xFF9AAED0)
                         ),
-                        icon = { Icon(item.icon, null) },
+                        icon = { Icon(item.icon, null, modifier = Modifier.size(24.dp).shadow(if (selected == item.route) 10.dp else 0.dp, CircleShape, ambientColor = Color(0xFF4D83FF).copy(alpha = .35f), spotColor = Color(0xFF4D83FF).copy(alpha = .25f))) },
                         label = { Text(if (item.route == "habit") "Habit Track" else item.label) }
                     )
                 }
