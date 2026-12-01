@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
+import com.jiro.app.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private val PixelFont = FontFamily(Font(R.font.silkscreen_regular))
 private val Night = Color(0xFF030712)
 private val Panel = Color(0xFF0D1424)
 private val Muted = Color(0xFF858DA2)
@@ -77,9 +80,9 @@ fun WelcomeScreen() {
             Text(
                 "JIRO",
                 color = Color.White,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Medium,
-                fontSize = 38.sp,
+                fontFamily = PixelFont,
+                fontWeight = FontWeight.Normal,
+                fontSize = 34.sp,
                 letterSpacing = 10.sp
             )
             Spacer(Modifier.height(8.dp))
@@ -94,9 +97,9 @@ fun WelcomeScreen() {
                 Text(
                     if (signUp) "Create Your Account _" else "Welcome Back _",
                     color = Color(0xFFF4F6FC),
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = if (signUp) 23.sp else 25.sp,
+                    fontFamily = PixelFont,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = if (signUp) 18.sp else 20.sp,
                     letterSpacing = (-0.7).sp,
                     maxLines = 1
                 )
@@ -141,8 +144,8 @@ fun WelcomeScreen() {
                 Text(
                     if (signUp) "Sign Up" else "Log In",
                     color = Color.White,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 18.sp,
+                    fontFamily = PixelFont,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
                 Spacer(Modifier.width(92.dp))
