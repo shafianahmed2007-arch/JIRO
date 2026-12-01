@@ -2,6 +2,10 @@ package com.jiro.app.ui.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -46,8 +50,13 @@ fun JIRONavigation() {
         containerColor = NavyBackground,
         bottomBar = {
             NavigationBar(
-                containerColor = NavyBackground,
-                tonalElevation = 0.dp
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp).height(66.dp)
+                    .clip(RoundedCornerShape(26.dp))
+                    .border(1.dp, Color(0xFF294B9B), RoundedCornerShape(26.dp)),
+                containerColor = Color(0xFF07132D),
+                contentColor = Color(0xFFEAF1FF),
+                tonalElevation = 0.dp,
+                windowInsets = WindowInsets(0.dp)
             ) {
                 val current by nav.currentBackStackEntryAsState()
                 val selected = current?.destination?.route
@@ -64,8 +73,15 @@ fun JIRONavigation() {
                                 restoreState = true
                             }
                         },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Color(0xFFBBD4FF),
+                            selectedTextColor = Color(0xFFEAF1FF),
+                            indicatorColor = Color(0xFF173C91),
+                            unselectedIconColor = Color(0xFF9AAED0),
+                            unselectedTextColor = Color(0xFF9AAED0)
+                        ),
                         icon = { Icon(item.icon, null) },
-                        label = { Text(item.label) }
+                        label = { Text(if (item.route == "habit") "Habit Track" else item.label) }
                     )
                 }
             }

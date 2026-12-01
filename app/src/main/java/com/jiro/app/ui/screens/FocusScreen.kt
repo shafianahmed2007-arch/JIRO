@@ -122,7 +122,7 @@ fun FocusScreen() {
                 }
             }
 
-            Spacer(Modifier.height(if (compact) 12.dp else 22.dp))
+            Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
 
             Row(
                 Modifier.fillMaxWidth().height(42.dp).clip(CircleShape).background(Color(0xFF0A1530)).border(1.dp, Color(0xFF1B3268), CircleShape).padding(3.dp),
@@ -143,7 +143,7 @@ fun FocusScreen() {
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = { applyCustom() }) { Text("Apply duration", color = FocusBright, fontSize = 12.sp) }
             } else {
-                Spacer(Modifier.height(13.dp))
+                Spacer(Modifier.height(8.dp))
             }
 
             Row(
@@ -162,7 +162,7 @@ fun FocusScreen() {
                 // Calculate from both axes so the timer always remains a true 1:1 circle.
                 val diameter = minOf(
                     (availableWidth - 72.dp).coerceAtLeast(180.dp),
-                    maxHeight * 0.39f
+                    maxHeight * 0.37f
                 ).coerceIn(180.dp, 292.dp)
                 Box(Modifier.width(diameter).aspectRatio(1f), contentAlignment = Alignment.Center) {
                     if (liquidMode) {
@@ -210,13 +210,13 @@ fun FocusScreen() {
                     }
                 }
 
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(14.dp))
                 if (pomodoro) {
                     Text(if (isBreak) "5 min Break" else "25 min Focus  •  5 min Break", color = FocusMuted, fontSize = 12.sp)
                 } else {
                     Text("Custom focus session", color = FocusMuted, fontSize = 12.sp)
                 }
-                Spacer(Modifier.height(if (compact) 16.dp else 24.dp))
+                Spacer(Modifier.height(if (compact) 14.dp else 18.dp))
                 Button(
                     onClick = { running = !running },
                     modifier = Modifier.width(174.dp).height(48.dp).shadow(14.dp, CircleShape, ambientColor = FocusBlue.copy(alpha = .35f)),
