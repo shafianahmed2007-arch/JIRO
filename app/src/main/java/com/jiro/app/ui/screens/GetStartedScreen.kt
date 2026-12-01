@@ -28,7 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jiro.app.R
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlin.math.max
 
 private val StartPixel = FontFamily(Font(R.font.silkscreen_regular))
@@ -41,9 +42,10 @@ fun GetStartedScreen(onGetStarted: () -> Unit) {
 
     LaunchedEffect(launching) {
         if (launching) {
-            glowAlpha.animateTo(1f, tween(650, easing = FastOutSlowInEasing))
-            expansion.animateTo(1f, tween(1900, easing = FastOutSlowInEasing))
-            delay(180)
+            coroutineScope {
+                launch { glowAlpha.animateTo(1f, tween(180, easing = FastOutSlowInEasing)) }
+                launch { expansion.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) }
+            }
             onGetStarted()
         }
     }

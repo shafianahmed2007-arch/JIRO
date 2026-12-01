@@ -159,8 +159,12 @@ fun FocusScreen() {
             if (completed) {
                 CompletionContent(onDone = { reset() })
             } else {
-                val diameter = (availableWidth - 72.dp).coerceIn(218.dp, if (compact) 260.dp else 292.dp)
-                Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
+                // Calculate from both axes so the timer always remains a true 1:1 circle.
+                val diameter = minOf(
+                    (availableWidth - 72.dp).coerceAtLeast(180.dp),
+                    maxHeight * 0.39f
+                ).coerceIn(180.dp, 292.dp)
+                Box(Modifier.width(diameter).aspectRatio(1f), contentAlignment = Alignment.Center) {
                     if (liquidMode) {
                         Box(
                             Modifier.fillMaxSize().clip(CircleShape)
