@@ -51,7 +51,7 @@ private val BrightBlue = Color(0xFF8DB2FF)
 private val Line = Color(0xFF27334B)
 
 @Composable
-fun WelcomeScreen() {
+fun WelcomeScreen(onContinue: () -> Unit = {}) {
     var signUp by remember { mutableStateOf(false) }
     AuthBackdrop {
         Column(
@@ -137,7 +137,7 @@ fun WelcomeScreen() {
                     .shadow(14.dp, RoundedCornerShape(32.dp), ambientColor = Blue.copy(alpha = .25f))
                     .clip(RoundedCornerShape(32.dp))
                     .background(Brush.horizontalGradient(listOf(Color(0xFF8FB6FF), Color(0xFF496FD4), Color(0xFF15264D))))
-                    .clickable { },
+                    .clickable { onContinue() },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {

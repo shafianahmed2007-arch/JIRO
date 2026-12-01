@@ -25,10 +25,14 @@ private data class NavItem(
 fun JIRONavigation() {
     val nav = rememberNavController()
     var authenticated by remember { mutableStateOf(false) }
-    var route by remember { mutableStateOf("welcome") }
+    var showGetStarted by remember { mutableStateOf(false) }
 
     if (!authenticated) {
-        WelcomeScreen()
+        if (showGetStarted) {
+            GetStartedScreen(onGetStarted = { authenticated = true })
+        } else {
+            WelcomeScreen(onContinue = { showGetStarted = true })
+        }
         return
     }
 
