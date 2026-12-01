@@ -1,19 +1,22 @@
 package com.jiro.app.ui.screens
-
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -22,164 +25,92 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
-private val FocusBackground = Color(0xFF10151D)
-private val FocusPanel = Color(0xFF1A222D)
-private val FocusPanelActive = Color(0xFF2B3745)
-private val FocusText = Color(0xFFF3F5F7)
-private val FocusMuted = Color(0xFF9AA6B4)
-private val FocusTrack = Color(0xFF303B48)
-private val FocusAccent = Color(0xFFC5D0DC)
+private val Bg=Color(0xFF101A2D)
+private val White=Color(0xFFF4F6F9)
+private val Muted=Color(0xFF9AAABD)
+private val Track=Color(0xFF40516A)
+private val Accent=Color(0xFFD5DCE5)
 
-@Composable
-fun FocusScreen() {
-    var custom by remember { mutableStateOf(false) }
-    var totalSeconds by remember { mutableIntStateOf(25 * 60) }
-    var remaining by remember { mutableIntStateOf(25 * 60) }
-    var running by remember { mutableStateOf(false) }
+@Composable fun FocusScreen() {
+ var pomodoro by remember { mutableStateOf(true) }
+ var isBreak by remember { mutableStateOf(false) }
+ var running by remember { mutableStateOf(false) }
+ var customMinutes by remember { mutableIntStateOf(45) }
+ var total by remember { mutableIntStateOf(1500) }
+ var remaining by remember { mutableIntStateOf(1500) }
+ var style by remember { mutableStateOf("Circular") }
+ var showCustom by remember { mutableStateOf(false) }
 
-    LaunchedEffect(running) {
-        while (running && remaining > 0) {
-            delay(1000)
-            remaining -= 1
-        }
-        if (remaining <= 0) running = false
+ LaunchedEffect(running, remaining) {
+  if (running && remaining>0) { delay(1000); remaining-=1 }
+  else if (running && remaining<=0) {
+   if (pomodoro && !isBreak) { isBreak=true; total=300; remaining=300 }
+   else { running=false; isBreak=false; total=if(pomodoro) 1500 else customMinutes*60; remaining=total }
+  }
+ }
+ val progress=if(total==0) 0f else remaining.toFloat()/total
+ val animated by animateFloatAsState(progress,tween(650),label="timerProgress")
+ if(showCustom) {
+  var input by remember { mutableStateOf(customMinutes.toString()) }
+  AlertDialog(onDismissRequest={showCustom=false},containerColor=Color(0xFF1B2B43),
+   title={Text("Custom focus",color=White)},
+   text={Column {
+    Text("Set any duration in minutes",color=Muted)
+    OutlinedTextField(value=input,onValueChange={input=it.filter(Char::isDigit).take(4)},singleLine=true,
+     label={Text("Minutes")},colors=OutlinedTextFieldDefaults.colors(focusedTextColor=White,unfocusedTextColor=White,focusedBorderColor=Accent,unfocusedBorderColor=Muted))
+   }},
+   confirmButton={TextButton(onClick={val n=input.toIntOrNull(); if(n!=null && n>0){customMinutes=n;pomodoro=false;isBreak=false;total=n*60;remaining=total;running=false;showCustom=false}}){Text("Apply",color=Accent)}},
+   dismissButton={TextButton(onClick={showCustom=false}){Text("Cancel",color=Muted)}})
+ }
+ Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF243A55),Bg,Color(0xFF080D16)))).padding(horizontal=22.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+  Spacer(Modifier.height(22.dp))
+  Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+   Column(Modifier.weight(1f)){Text("JIRO",color=White,fontSize=13.sp,fontWeight=FontWeight.Bold,letterSpacing=3.sp);Text("FOCUS SPACE",color=Muted,fontSize=10.sp,letterSpacing=2.sp)}
+   Box(Modifier.size(40.dp).background(Color(0x22FFFFFF),CircleShape).border(1.dp,Color(0x33FFFFFF),CircleShape),contentAlignment=Alignment.Center){Text("✦",color=Accent)}
+  }
+  Spacer(Modifier.height(25.dp))
+  Column(Modifier.fillMaxWidth()){Text(if(isBreak)"Take a breath." else "Make space for focus.",color=White,fontSize=24.sp,fontWeight=FontWeight.SemiBold);Text(if(isBreak)"Your break has started." else "One task. Your full attention.",color=Muted,fontSize=13.sp)}
+  Spacer(Modifier.height(18.dp))
+  Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x332D4058)).padding(4.dp)) {
+   TextButton(onClick={if(!running){pomodoro=true;isBreak=false;total=1500;remaining=total}},modifier=Modifier.weight(1f),colors=ButtonDefaults.textButtonColors(containerColor=if(pomodoro)Color(0x44FFFFFF) else Color.Transparent,contentColor=White)){Text("Pomodoro · 25/5",fontSize=12.sp)}
+   TextButton(onClick={showCustom=true},modifier=Modifier.weight(1f),colors=ButtonDefaults.textButtonColors(containerColor=if(!pomodoro)Color(0x44FFFFFF) else Color.Transparent,contentColor=White)){Text("Custom · ${customMinutes}m",fontSize=12.sp)}
+  }
+  Row(horizontalArrangement=Arrangement.spacedBy(7.dp),verticalAlignment=Alignment.CenterVertically) {
+   Text("STYLE",color=Muted,fontSize=9.sp,letterSpacing=1.5.sp)
+   listOf("Circular","Liquid").forEach { mode -> FilterChip(selected=style==mode,onClick={style=mode},label={Text(mode,fontSize=11.sp)},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Color(0x44FFFFFF),selectedLabelColor=White,labelColor=Muted)) }
+  }
+  Box(Modifier.fillMaxWidth().weight(1f).padding(vertical=12.dp),contentAlignment=Alignment.Center) {
+   BoxWithConstraints(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
+    val d=maxWidth.coerceAtMost(292.dp).coerceAtLeast(220.dp)
+    if(style=="Circular") {
+     Box(Modifier.size(d),contentAlignment=Alignment.Center) {
+      Canvas(Modifier.fillMaxSize()) {
+       val sw=10.dp.toPx()
+       drawArc(Track,-90f,360f,false,style=Stroke(sw,cap=StrokeCap.Round))
+       drawArc(brush=Brush.sweepGradient(listOf(Color(0xFF829CB8),Accent,Color(0xFF829CB8))),startAngle=-90f,sweepAngle=360f*animated,useCenter=false,style=Stroke(sw,cap=StrokeCap.Round))
+      }
+      TimerDigits(remaining,running,isBreak)
+     }
+    } else {
+     Box(Modifier.width(d*.78f).height(d*1.08f).clip(RoundedCornerShape(42.dp)).background(Color(0x443D5C7C)).border(1.dp,Color(0x66FFFFFF),RoundedCornerShape(42.dp)),contentAlignment=Alignment.Center) {
+      Box(Modifier.fillMaxWidth().fillMaxHeight(1f-animated).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color(0xFF6D8EAD),Color(0xFFB8C8D9)))))
+      TimerDigits(remaining,running,isBreak)
+     }
     }
-
-    LaunchedEffect(custom) {
-        totalSeconds = if (custom) 45 * 60 else 25 * 60
-        remaining = totalSeconds
-        running = false
-    }
-
-    val progress = if (totalSeconds == 0) 0f else remaining.toFloat() / totalSeconds.toFloat()
-    val minutes = remaining / 60
-    val seconds = remaining % 60
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(FocusBackground)
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(Modifier.height(28.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text("JIRO", color = FocusText, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-                Spacer(Modifier.height(5.dp))
-                Text("FOCUS", color = FocusMuted, fontSize = 11.sp, letterSpacing = 2.sp)
-            }
-            Surface(shape = CircleShape, color = FocusPanel, modifier = Modifier.size(42.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text("✦", color = FocusAccent, fontSize = 18.sp)
-                }
-            }
-        }
-
-        Spacer(Modifier.height(34.dp))
-        Column(Modifier.fillMaxWidth()) {
-            Text("Make this hour count.", color = FocusText, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(7.dp))
-            Text("One task. Your full attention.", color = FocusMuted, fontSize = 14.sp)
-        }
-
-        Spacer(Modifier.height(32.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .background(FocusPanel, RoundedCornerShape(16.dp))
-                .padding(4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            listOf(false, true).forEach { isCustom ->
-                val selected = custom == isCustom
-                TextButton(
-                    onClick = { if (!running) custom = isCustom },
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.textButtonColors(
-                        containerColor = if (selected) FocusPanelActive else Color.Transparent,
-                        contentColor = if (selected) FocusText else FocusMuted
-                    )
-                ) {
-                    Text(if (isCustom) "Custom · 45 min" else "Pomodoro · 25 min", fontSize = 12.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
-                }
-            }
-        }
-
-        Spacer(Modifier.height(28.dp))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(278.dp)) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val stroke = 9.dp.toPx()
-                    val inset = stroke / 2f
-                    val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
-                    drawArc(
-                        color = FocusTrack,
-                        startAngle = -90f,
-                        sweepAngle = 360f,
-                        useCenter = false,
-                        topLeft = Offset(inset, inset),
-                        size = arcSize,
-                        style = Stroke(width = stroke, cap = StrokeCap.Round)
-                    )
-                    drawArc(
-                        color = FocusAccent,
-                        startAngle = -90f,
-                        sweepAngle = 360f * progress,
-                        useCenter = false,
-                        topLeft = Offset(inset, inset),
-                        size = arcSize,
-                        style = Stroke(width = stroke, cap = StrokeCap.Round)
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("TIME LEFT", color = FocusMuted, fontSize = 10.sp, letterSpacing = 2.sp)
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        text = "%02d:%02d".format(minutes, seconds),
-                        color = FocusText,
-                        fontSize = 49.sp,
-                        fontWeight = FontWeight.Light,
-                        letterSpacing = (-1).sp
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(if (running) "Stay in the zone" else "Ready when you are", color = FocusMuted, fontSize = 13.sp)
-                }
-            }
-        }
-
-        Spacer(Modifier.height(20.dp))
-        Button(
-            onClick = { running = !running },
-            modifier = Modifier.fillMaxWidth().height(58.dp),
-            shape = RoundedCornerShape(17.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = FocusText, contentColor = FocusBackground)
-        ) {
-            Icon(if (running) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = null)
-            Spacer(Modifier.width(9.dp))
-            Text(if (running) "Pause session" else "Start focus", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        }
-        Spacer(Modifier.height(12.dp))
-        TextButton(
-            onClick = { running = false; remaining = totalSeconds },
-            modifier = Modifier.height(44.dp),
-            colors = ButtonDefaults.textButtonColors(contentColor = FocusMuted)
-        ) {
-            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(7.dp))
-            Text("Reset session", fontSize = 13.sp)
-        }
-        Spacer(Modifier.height(18.dp))
-    }
+   }
+  }
+  Button(onClick={running=!running},modifier=Modifier.fillMaxWidth().height(56.dp),shape=RoundedCornerShape(18.dp),colors=ButtonDefaults.buttonColors(containerColor=Accent,contentColor=Bg)) {
+   Icon(if(running)Icons.Rounded.Pause else Icons.Rounded.PlayArrow,null);Spacer(Modifier.width(8.dp));Text(if(running)"Pause session" else "Start focus",fontWeight=FontWeight.SemiBold)
+  }
+  TextButton(onClick={running=false;isBreak=false;total=if(pomodoro)1500 else customMinutes*60;remaining=total}){Icon(Icons.Rounded.Refresh,null,Modifier.size(15.dp),tint=Muted);Spacer(Modifier.width(6.dp));Text("Reset session",color=Muted,fontSize=12.sp)}
+  Spacer(Modifier.height(10.dp))
+ }
+}
+@Composable private fun TimerDigits(seconds:Int,running:Boolean,isBreak:Boolean) {
+ Column(horizontalAlignment=Alignment.CenterHorizontally) {
+  Text(if(isBreak)"BREAK TIME" else "TIME LEFT",color=Muted,fontSize=10.sp,letterSpacing=2.sp)
+  Spacer(Modifier.height(10.dp))
+  Text("%02d:%02d".format(seconds/60,seconds%60),color=White,fontSize=48.sp,fontWeight=FontWeight.Light,letterSpacing=(-1).sp)
+  Spacer(Modifier.height(7.dp));Text(if(running)"Stay in the zone" else "Ready when you are",color=Muted,fontSize=12.sp)
+ }
 }
