@@ -243,7 +243,7 @@ fun FocusScreen() {
                     }
                 }
 
-                Spacer(Modifier.height(if (compact) 54.dp else 62.dp))
+                Spacer(Modifier.height(if (compact) 42.dp else 50.dp))
             Row(
                 Modifier.fillMaxWidth().height(42.dp).clip(CircleShape).background(Color(0xFF0A1530)).border(1.dp, Color(0xFF1B3268), CircleShape).padding(3.dp),
                 verticalAlignment = Alignment.CenterVertically
