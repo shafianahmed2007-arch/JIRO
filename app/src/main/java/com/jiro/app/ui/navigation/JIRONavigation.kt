@@ -14,7 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.scale\nimport androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -25,7 +25,7 @@ import com.jiro.app.ui.theme.NavyBackground
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.outlined.Home
 
 private data class NavItem(val route: String, val label: String, val icon: ImageVector)
 
@@ -42,7 +42,7 @@ fun JIRONavigation() {
     }
 
     val items = listOf(
-        NavItem("focus", "Focus", Icons.Rounded.Home),
+        NavItem("focus", "Focus", Icons.Outlined.Home),
         NavItem("habit", "Habit Track", Icons.Rounded.BarChart),
         NavItem("schedule", "Scheduling", Icons.Rounded.CalendarMonth)
     )
@@ -73,12 +73,24 @@ fun JIRONavigation() {
                         label = "navBubblePosition"
                     )
                     Box(
-                        Modifier.offset(x = indicatorX).size(48.dp).align(Alignment.CenterStart)
+                        Modifier.offset(x = indicatorX - 7.dp).size(62.dp).align(Alignment.CenterStart)
                             .background(
-                                Brush.radialGradient(listOf(Color(0xFF4D88FF).copy(alpha = .42f), Color(0xFF1C4CB8).copy(alpha = .22f), Color.Transparent)),
+                                Brush.radialGradient(
+                                    listOf(Color(0xFF168CFF).copy(alpha = .34f), Color(0xFF2865FF).copy(alpha = .17f), Color.Transparent)
+                                ),
                                 CircleShape
                             )
-                            .border(1.dp, Color(0xFF8AB5FF).copy(alpha = .34f), CircleShape)
+                    )
+                    Box(
+                        Modifier.offset(x = indicatorX).size(48.dp).align(Alignment.CenterStart)
+                            .shadow(22.dp, CircleShape, ambientColor = Color(0xFF168CFF).copy(alpha = .90f), spotColor = Color(0xFF4C8EFF).copy(alpha = .82f))
+                            .background(
+                                Brush.radialGradient(
+                                    listOf(Color(0xFF2C73FF).copy(alpha = .62f), Color(0xFF1745A8).copy(alpha = .34f), Color(0xFF0B1736).copy(alpha = .55f))
+                                ),
+                                CircleShape
+                            )
+                            .border(1.dp, Color(0xFF79B1FF).copy(alpha = .72f), CircleShape)
                     )
                     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                         items.forEachIndexed { index, item ->
@@ -102,7 +114,7 @@ fun JIRONavigation() {
                                     item.icon,
                                     contentDescription = item.label,
                                     tint = if (selected) Color(0xFFEAF2FF) else Color(0xFF8FA7D0),
-                                    modifier = Modifier.size(25.dp).scale(scale)
+                                    modifier = Modifier.size(25.dp).scale(scale).then(if (selected) Modifier.shadow(13.dp, CircleShape, ambientColor = Color(0xFF168CFF).copy(alpha = .85f), spotColor = Color(0xFF4C8EFF).copy(alpha = .70f)) else Modifier)
                                 )
                             }
                         }

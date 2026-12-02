@@ -186,16 +186,40 @@ fun FocusScreen() {
             } else {
                 // Calculate from both axes so the timer always remains a true 1:1 circle.
                 val diameter = (availableWidth - 72.dp).coerceIn(190.dp, 292.dp)
-                Box(Modifier.width(diameter).aspectRatio(1f), contentAlignment = Alignment.Center) {
-                    run {
-                        Box(
-                            Modifier.fillMaxSize()
-                                .shadow(34.dp, CircleShape, ambientColor = FocusBlue.copy(alpha = .72f), spotColor = FocusBright.copy(alpha = .62f))
-                                .clip(CircleShape)
-                                .background(Color(0xFF030B1D))
-                                .border(2.dp, Color(0xFF4C83FF), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
+                Box(Modifier.size(diameter + 40.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val c = Offset(size.width / 2f, size.height / 2f)
+                        val glowRadius = size.minDimension * .49f
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colorStops = arrayOf(
+                                    0f to Color(0xFF2F72FF).copy(alpha = .02f),
+                                    .70f to Color(0xFF2865FF).copy(alpha = .10f),
+                                    .86f to Color(0xFF3983FF).copy(alpha = .24f),
+                                    .96f to Color(0xFF67A6FF).copy(alpha = .17f),
+                                    1f to Color.Transparent
+                                ),
+                                center = c,
+                                radius = glowRadius
+                            ),
+                            radius = glowRadius,
+                            center = c
+                        )
+                        drawCircle(
+                            color = Color(0xFF4C91FF).copy(alpha = .48f),
+                            radius = diameter.toPx() / 2f + 2.dp.toPx(),
+                            center = c,
+                            style = Stroke(width = 2.dp.toPx())
+                        )
+                    }
+                    Box(
+                        Modifier.size(diameter)
+                            .shadow(38.dp, CircleShape, ambientColor = Color(0xFF2474FF).copy(alpha = .92f), spotColor = Color(0xFF5BA0FF).copy(alpha = .82f))
+                            .clip(CircleShape)
+                            .background(Color(0xFF030B1D))
+                            .border(2.dp, Color(0xFF4C83FF), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
                             Canvas(Modifier.fillMaxSize()) {
                                 val fillHeight = size.height * (1f - animatedProgress)
                                 val waveY = fillHeight + kotlin.math.sin((wavePhase * 2f * Math.PI).toFloat()) * 5.dp.toPx()

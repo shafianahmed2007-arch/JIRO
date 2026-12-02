@@ -1,7 +1,7 @@
 package com.jiro.app.ui.screens
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.tween\nimport androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,14 +39,16 @@ private val StartPixel = FontFamily(Font(R.font.silkscreen_regular))
 fun GetStartedScreen(onGetStarted: () -> Unit) {
     var launching by remember { mutableStateOf(false) }
     val lightExpansion = remember { Animatable(0f) }
-    val buttonAlpha = remember { Animatable(1f) }
+    val buttonAlpha = remember { Animatable(1f) }\n    val buttonScale = remember { Animatable(1f) }
 
     LaunchedEffect(launching) {
         if (launching) {
             coroutineScope {
-                val fade = launch { buttonAlpha.animateTo(0f, animationSpec = tween(220)) }
+                val fade = launch { buttonAlpha.animateTo(0f, animationSpec = tween(300, easing = FastOutSlowInEasing)) }
+                val shrink = launch { buttonScale.animateTo(.94f, animationSpec = tween(300, easing = FastOutSlowInEasing)) }
                 val expansion = launch { lightExpansion.animateTo(1f, animationSpec = tween(1050)) }
                 fade.join()
+                shrink.join()
                 expansion.join()
             }
             delay(120)
@@ -167,7 +169,7 @@ fun GetStartedScreen(onGetStarted: () -> Unit) {
                         )
                     )
                     .border(1.dp, Color(0xFF557FD7).copy(alpha = .55f), RoundedCornerShape(30.dp))
-                    .graphicsLayer { alpha = buttonAlpha.value }
+                    .graphicsLayer { alpha = buttonAlpha.value; scaleX = buttonScale.value; scaleY = buttonScale.value }
                     .clickable(enabled = !launching) { launching = true }
                     .padding(horizontal = 22.dp),
                 verticalAlignment = Alignment.CenterVertically,
