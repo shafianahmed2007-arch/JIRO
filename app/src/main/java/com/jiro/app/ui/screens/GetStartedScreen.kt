@@ -1,7 +1,8 @@
 package com.jiro.app.ui.screens
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween\nimport androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,7 +40,8 @@ private val StartPixel = FontFamily(Font(R.font.silkscreen_regular))
 fun GetStartedScreen(onGetStarted: () -> Unit) {
     var launching by remember { mutableStateOf(false) }
     val lightExpansion = remember { Animatable(0f) }
-    val buttonAlpha = remember { Animatable(1f) }\n    val buttonScale = remember { Animatable(1f) }
+    val buttonAlpha = remember { Animatable(1f) }
+    val buttonScale = remember { Animatable(1f) }
 
     LaunchedEffect(launching) {
         if (launching) {

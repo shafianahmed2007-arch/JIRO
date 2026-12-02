@@ -350,7 +350,6 @@ fun FocusScreen() {
                         maxLines = 1
                     )
                 }
-            }
 
             Spacer(Modifier.height(5.dp))
         }
