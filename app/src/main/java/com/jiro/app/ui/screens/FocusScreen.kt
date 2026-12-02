@@ -316,7 +316,7 @@ private fun CustomDurationPicker(hours: Int, minutes: Int, onHours: (Int) -> Uni
 private fun NumberWheel(value: Int, maxValue: Int, unit: String, onValue: (Int) -> Unit) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (value - 1).coerceAtLeast(0))
     LaunchedEffect(listState) {
-        kotlinx.coroutines.flow.snapshotFlow { listState.firstVisibleItemIndex }
+        androidx.compose.runtime.snapshotFlow { listState.firstVisibleItemIndex }
             .distinctUntilChanged()
             .collect { first -> onValue((first + 1).coerceIn(0, maxValue)) }
     }
