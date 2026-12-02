@@ -161,6 +161,7 @@ fun GetStartedScreen(onGetStarted: () -> Unit) {
             Spacer(Modifier.weight(1.18f))
             Row(
                 modifier = Modifier
+                    .graphicsLayer { alpha = buttonAlpha.value; scaleX = buttonScale.value; scaleY = buttonScale.value }
                     .width(178.dp)
                     .height(54.dp)
                     .shadow(18.dp, RoundedCornerShape(30.dp), ambientColor = Color(0xFF286BFF).copy(alpha = .42f))
@@ -171,13 +172,12 @@ fun GetStartedScreen(onGetStarted: () -> Unit) {
                         )
                     )
                     .border(1.dp, Color(0xFF557FD7).copy(alpha = .55f), RoundedCornerShape(30.dp))
-                    .graphicsLayer { alpha = buttonAlpha.value; scaleX = buttonScale.value; scaleY = buttonScale.value }
                     .clickable(enabled = !launching) { launching = true }
                     .padding(horizontal = 22.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
-                Text("Get Started", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Text("Get Started", color = Color.White, fontFamily = StartPixel, fontSize = 10.sp, fontWeight = FontWeight.Normal)
                 Spacer(Modifier.width(10.dp))
                 Icon(Icons.Outlined.ArrowForward, contentDescription = null, tint = Color(0xFFDDEAFF), modifier = Modifier.size(18.dp))
             }
