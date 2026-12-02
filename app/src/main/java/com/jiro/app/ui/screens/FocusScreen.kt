@@ -13,6 +13,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -213,7 +218,14 @@ fun FocusScreen() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ModeTab("Pomodoro", pomodoro, Modifier.weight(1f), !running && !completed) { applyPomodoro() }
-                ModeTab("Custom", !pomodoro, Modifier.weight(1f), !running && !completed) { pomodoro = false; completed = false }
+                ModeTab("Custom", !pomodoro, Modifier.weight(1f), !running && !completed) {
+                    pomodoro = false
+                    completed = false
+                    isBreak = false
+                    val seconds = (customHours * 60 + customMinutes).coerceAtLeast(1) * 60
+                    totalSeconds = seconds
+                    remaining = seconds
+                }
             }
 
             if (!pomodoro && !running && !completed) {
@@ -221,11 +233,19 @@ fun FocusScreen() {
                 CustomDurationPicker(
                     hours = customHours,
                     minutes = customMinutes,
-                    onHours = { customHours = it.coerceIn(0, 99) },
-                    onMinutes = { customMinutes = it.coerceIn(0, 59) }
+                    onHours = {
+                        customHours = it.coerceIn(0, 9999)
+                        val seconds = (customHours * 60 + customMinutes).coerceAtLeast(1) * 60
+                        totalSeconds = seconds
+                        remaining = seconds
+                    },
+                    onMinutes = {
+                        customMinutes = it.coerceIn(0, 59)
+                        val seconds = (customHours * 60 + customMinutes).coerceAtLeast(1) * 60
+                        totalSeconds = seconds
+                        remaining = seconds
+                    }
                 )
-                Spacer(Modifier.height(8.dp))
-                TextButton(onClick = { applyCustom() }) { Text("Apply duration", color = FocusBright, fontSize = 12.sp) }
             } else {
                 Spacer(Modifier.height(8.dp))
             }
@@ -279,24 +299,46 @@ private fun StyleTab(label: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 private fun CustomDurationPicker(hours: Int, minutes: Int, onHours: (Int) -> Unit, onMinutes: (Int) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFF08132B)).padding(horizontal = 14.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(Color(0xFF08132B).copy(alpha = .88f))
+            .border(1.dp, Color(0xFF1B3268).copy(alpha = .7f), RoundedCornerShape(18.dp))
+            .padding(horizontal = 14.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NumberWheel(hours, "h", { onHours((hours - 1).coerceAtLeast(0)) }, { onHours((hours + 1).coerceAtMost(99)) })
+        NumberWheel(hours, 9999, "h", onHours)
         Text(":", color = FocusText, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 8.dp))
-        NumberWheel(minutes, "min", { onMinutes((minutes - 1).coerceAtLeast(0)) }, { onMinutes((minutes + 1).coerceAtMost(59)) })
+        NumberWheel(minutes, 59, "min", onMinutes)
     }
 }
 
 @Composable
-private fun NumberWheel(value: Int, unit: String, down: () -> Unit, up: () -> Unit) {
+private fun NumberWheel(value: Int, maxValue: Int, unit: String, onValue: (Int) -> Unit) {
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (value - 1).coerceAtLeast(0))
+    LaunchedEffect(listState) {
+        kotlinx.coroutines.flow.snapshotFlow { listState.firstVisibleItemIndex }
+            .distinctUntilChanged()
+            .collect { first -> onValue((first + 1).coerceIn(0, maxValue)) }
+    }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(94.dp)) {
-        Text("%02d".format((value + 1) % if (unit == "h") 100 else 60), color = FocusMuted.copy(alpha = .48f), fontSize = 13.sp, modifier = Modifier.clickable { up() }.padding(2.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("−", color = FocusMuted, fontSize = 18.sp, modifier = Modifier.clickable { down() }.padding(horizontal = 5.dp))
-            Text("%02d".format(value), color = FocusText, fontSize = 23.sp, fontWeight = FontWeight.Medium)
-            Text("+", color = FocusMuted, fontSize = 18.sp, modifier = Modifier.clickable { up() }.padding(horizontal = 5.dp))
+        LazyColumn(
+            state = listState,
+            flingBehavior = rememberSnapFlingBehavior(lazyListState = listState),
+            modifier = Modifier.height(114.dp).width(82.dp),
+            contentPadding = PaddingValues(vertical = 38.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            items(maxValue + 1) { index ->
+                val selected = index == listState.firstVisibleItemIndex + 1
+                Box(Modifier.fillMaxWidth().height(38.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        "%02d".format(index),
+                        color = if (selected) FocusText else FocusMuted.copy(alpha = .42f),
+                        fontSize = if (selected) 23.sp else 15.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                    )
+                }
+            }
         }
         Text(unit, color = FocusMuted, fontSize = 9.sp)
     }
@@ -309,7 +351,7 @@ private fun TimerText(seconds: Int, isBreak: Boolean, liquid: Boolean) {
             "%02d:%02d".format(seconds / 60, seconds % 60),
             color = FocusText,
             fontFamily = FocusPixel,
-            fontSize = 48.sp,
+            fontSize = 58.sp,
             letterSpacing = 2.sp,
             maxLines = 1
         )
