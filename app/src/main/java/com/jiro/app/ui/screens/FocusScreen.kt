@@ -192,9 +192,9 @@ fun FocusScreen() {
                 }
             }
 
-            Spacer(Modifier.height(if (!pomodoro) 5.dp else if (compact) 8.dp else 14.dp))
+            Spacer(Modifier.height(if (!pomodoro) 2.dp else if (compact) 8.dp else 14.dp))
 
-            Spacer(Modifier.height(if (!pomodoro) 5.dp else if (compact) 18.dp else 26.dp))
+            Spacer(Modifier.height(if (!pomodoro) 2.dp else if (compact) 18.dp else 26.dp))
 
             if (completed) {
                 CompletionContent(onDone = { reset() })
@@ -258,7 +258,7 @@ fun FocusScreen() {
                     }
                 }
 
-                Spacer(Modifier.height(if (!pomodoro) 12.dp else if (compact) 42.dp else 50.dp))
+                Spacer(Modifier.height(if (!pomodoro) 6.dp else if (compact) 42.dp else 50.dp))
             Row(
                 Modifier.fillMaxWidth().height(42.dp).clip(CircleShape).background(Color(0xFF0A1530)).border(1.dp, Color(0xFF1B3268), CircleShape).padding(3.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -275,7 +275,7 @@ fun FocusScreen() {
             }
 
             if (!pomodoro && !running && !completed) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(2.dp))
                 CustomDurationPicker(
                     hours = customHours,
                     minutes = customMinutes,
@@ -295,13 +295,13 @@ fun FocusScreen() {
             } else {
                 Spacer(Modifier.height(8.dp))
             }
-                Spacer(Modifier.height(if (!pomodoro) 3.dp else 6.dp))
+                Spacer(Modifier.height(if (!pomodoro) 1.dp else 6.dp))
                 if (pomodoro) {
                     Text(if (isBreak) "5 min Break" else "25 min Focus  •  5 min Break", color = FocusMuted, fontSize = 12.sp)
                 } else {
                     Text("Custom focus session", color = FocusMuted, fontSize = 12.sp)
                 }
-                Spacer(Modifier.height(if (!pomodoro) 3.dp else if (compact) 7.dp else 9.dp))
+                Spacer(Modifier.height(if (!pomodoro) 1.dp else if (compact) 7.dp else 9.dp))
                 Button(
                     onClick = { running = !running },
                     modifier = Modifier.width(164.dp).height(44.dp).shadow(14.dp, CircleShape, ambientColor = FocusBlue.copy(alpha = .35f)),
@@ -315,7 +315,7 @@ fun FocusScreen() {
                 if (running || remaining != totalSeconds) {
                     TextButton(onClick = { reset() }) { Text("Reset", color = FocusMuted, fontSize = 11.sp) }
                 }
-                Spacer(Modifier.height(if (!pomodoro) 5.dp else 9.dp))
+                Spacer(Modifier.height(if (!pomodoro) 3.dp else 9.dp))
                 val dailyQuotes = listOf(
                     "Small steps. Deep focus. Real progress.",
                     "One focused hour can change your whole day.",
@@ -330,12 +330,12 @@ fun FocusScreen() {
                     text = "“$quote”",
                     color = FocusMuted.copy(alpha = .82f),
                     fontSize = if (!pomodoro) 9.sp else 10.sp,
-                    lineHeight = if (!pomodoro) 12.sp else 14.sp,
+                    lineHeight = if (!pomodoro) 11.sp else 14.sp,
                     maxLines = 2,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)
                 )
-                Spacer(Modifier.height(if (!pomodoro) 9.dp else if (compact) 22.dp else 34.dp))
+                Spacer(Modifier.height(if (!pomodoro) 4.dp else if (compact) 22.dp else 34.dp))
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 22.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -409,17 +409,17 @@ private fun NumberWheel(value: Int, maxValue: Int, unit: String, onValue: (Int) 
         LazyColumn(
             state = listState,
             flingBehavior = rememberSnapFlingBehavior(lazyListState = listState),
-            modifier = Modifier.height(88.dp).width(82.dp),
-            contentPadding = PaddingValues(vertical = 29.dp),
+            modifier = Modifier.height(72.dp).width(82.dp),
+            contentPadding = PaddingValues(vertical = 23.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             items(maxValue + 1) { index ->
                 val selected = index == listState.firstVisibleItemIndex
-                Box(Modifier.fillMaxWidth().height(30.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().height(26.dp), contentAlignment = Alignment.Center) {
                     Text(
                         "%02d".format(index),
                         color = if (selected) FocusText else FocusMuted.copy(alpha = .42f),
-                        fontSize = if (selected) 21.sp else 14.sp,
+                        fontSize = if (selected) 20.sp else 13.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                     )
                 }
