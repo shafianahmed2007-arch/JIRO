@@ -143,13 +143,28 @@ fun FocusScreen() {
             drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .03f), topLeft = Offset(w * (.76f + .065f * shapePhase), h * (.66f - .055f * shapePhase)), size = androidx.compose.ui.geometry.Size(w * .15f, w * .15f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
             drawCircle(Color(0xFF8CB8FF).copy(alpha = .07f), radius = 2.dp.toPx(), center = Offset(w * .13f, h * (.34f + .055f * shapePhase)))
             drawCircle(Color(0xFF8CB8FF).copy(alpha = .06f), radius = 2.dp.toPx(), center = Offset(w * .86f, h * (.52f - .05f * shapePhase)))
-            repeat(22) { i ->
-                val x = ((i * 73 + 31) % 997) / 997f * w
+            // Floating dust motes: each particle drifts on its own slow path and softly pulses.
+            repeat(30) { i ->
+                val seed = i.toFloat()
+                val baseX = ((i * 73 + 31) % 997) / 997f * w
                 val baseY = ((i * 137 + 83) % 991) / 991f * h
-                val drift = kotlin.math.sin(shapePhase * 6.283f + i * .73f) * 15.dp.toPx()
-                val pulse = .035f + ((kotlin.math.sin(shapePhase * 6.283f + i) + 1f) * .035f)
-                val radius = (1.1f + (i % 3) * .45f).dp.toPx()
-                drawCircle(Color(0xFF9BC3FF).copy(alpha = pulse), radius = radius, center = Offset(x, baseY + drift))
+                val phase = shapePhase * 6.283f + seed * 1.71f
+                val x = baseX + kotlin.math.sin(phase * .72f) * (8.dp.toPx() + (i % 4) * 2.dp.toPx())
+                val y = baseY + kotlin.math.cos(phase) * (19.dp.toPx() + (i % 5) * 3.dp.toPx())
+                val pulse = .075f + ((kotlin.math.sin(phase * 1.35f) + 1f) * .045f)
+                val radius = (1.2f + (i % 4) * .48f).dp.toPx()
+                drawCircle(Color(0xFF9BC3FF).copy(alpha = pulse * .34f), radius = radius * 3.2f, center = Offset(x, y))
+                drawCircle(Color(0xFFC5DDFF).copy(alpha = pulse), radius = radius, center = Offset(x, y))
+                if (i % 5 == 0) {
+                    val tail = 7.dp.toPx() + (i % 3) * 2.dp.toPx()
+                    drawLine(
+                        Color(0xFF8AB8FF).copy(alpha = pulse * .48f),
+                        Offset(x - 1.dp.toPx(), y + tail),
+                        Offset(x + 1.dp.toPx(), y - tail),
+                        strokeWidth = .8.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
             }
             // Slow, soft blue nebula glows that drift independently behind the timer.
             val glowShift = kotlin.math.sin(shapePhase * 6.283f) * 18.dp.toPx()
@@ -177,9 +192,9 @@ fun FocusScreen() {
                 }
             }
 
-            Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
+            Spacer(Modifier.height(if (!pomodoro) 5.dp else if (compact) 8.dp else 14.dp))
 
-            Spacer(Modifier.height(if (compact) 18.dp else 26.dp))
+            Spacer(Modifier.height(if (!pomodoro) 5.dp else if (compact) 18.dp else 26.dp))
 
             if (completed) {
                 CompletionContent(onDone = { reset() })
@@ -243,7 +258,7 @@ fun FocusScreen() {
                     }
                 }
 
-                Spacer(Modifier.height(if (compact) 42.dp else 50.dp))
+                Spacer(Modifier.height(if (!pomodoro) 12.dp else if (compact) 42.dp else 50.dp))
             Row(
                 Modifier.fillMaxWidth().height(42.dp).clip(CircleShape).background(Color(0xFF0A1530)).border(1.dp, Color(0xFF1B3268), CircleShape).padding(3.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -260,7 +275,7 @@ fun FocusScreen() {
             }
 
             if (!pomodoro && !running && !completed) {
-                Spacer(Modifier.height(7.dp))
+                Spacer(Modifier.height(4.dp))
                 CustomDurationPicker(
                     hours = customHours,
                     minutes = customMinutes,
@@ -280,13 +295,13 @@ fun FocusScreen() {
             } else {
                 Spacer(Modifier.height(8.dp))
             }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(if (!pomodoro) 3.dp else 6.dp))
                 if (pomodoro) {
                     Text(if (isBreak) "5 min Break" else "25 min Focus  •  5 min Break", color = FocusMuted, fontSize = 12.sp)
                 } else {
                     Text("Custom focus session", color = FocusMuted, fontSize = 12.sp)
                 }
-                Spacer(Modifier.height(if (compact) 7.dp else 9.dp))
+                Spacer(Modifier.height(if (!pomodoro) 3.dp else if (compact) 7.dp else 9.dp))
                 Button(
                     onClick = { running = !running },
                     modifier = Modifier.width(164.dp).height(44.dp).shadow(14.dp, CircleShape, ambientColor = FocusBlue.copy(alpha = .35f)),
@@ -300,7 +315,7 @@ fun FocusScreen() {
                 if (running || remaining != totalSeconds) {
                     TextButton(onClick = { reset() }) { Text("Reset", color = FocusMuted, fontSize = 11.sp) }
                 }
-                Spacer(Modifier.height(9.dp))
+                Spacer(Modifier.height(if (!pomodoro) 5.dp else 9.dp))
                 val dailyQuotes = listOf(
                     "Small steps. Deep focus. Real progress.",
                     "One focused hour can change your whole day.",
@@ -314,13 +329,13 @@ fun FocusScreen() {
                 Text(
                     text = "“$quote”",
                     color = FocusMuted.copy(alpha = .82f),
-                    fontSize = 10.sp,
-                    lineHeight = 14.sp,
+                    fontSize = if (!pomodoro) 9.sp else 10.sp,
+                    lineHeight = if (!pomodoro) 12.sp else 14.sp,
                     maxLines = 2,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)
                 )
-                Spacer(Modifier.height(if (compact) 22.dp else 34.dp))
+                Spacer(Modifier.height(if (!pomodoro) 9.dp else if (compact) 22.dp else 34.dp))
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 22.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -372,7 +387,7 @@ private fun CustomDurationPicker(hours: Int, minutes: Int, onHours: (Int) -> Uni
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
             .background(Color(0xFF08132B).copy(alpha = .88f))
             .border(1.dp, Color(0xFF1B3268).copy(alpha = .7f), RoundedCornerShape(18.dp))
-            .padding(horizontal = 14.dp, vertical = 5.dp),
+            .padding(horizontal = 14.dp, vertical = 3.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -394,17 +409,17 @@ private fun NumberWheel(value: Int, maxValue: Int, unit: String, onValue: (Int) 
         LazyColumn(
             state = listState,
             flingBehavior = rememberSnapFlingBehavior(lazyListState = listState),
-            modifier = Modifier.height(114.dp).width(82.dp),
-            contentPadding = PaddingValues(vertical = 38.dp),
+            modifier = Modifier.height(88.dp).width(82.dp),
+            contentPadding = PaddingValues(vertical = 29.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             items(maxValue + 1) { index ->
                 val selected = index == listState.firstVisibleItemIndex
-                Box(Modifier.fillMaxWidth().height(38.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().height(30.dp), contentAlignment = Alignment.Center) {
                     Text(
                         "%02d".format(index),
                         color = if (selected) FocusText else FocusMuted.copy(alpha = .42f),
-                        fontSize = if (selected) 23.sp else 15.sp,
+                        fontSize = if (selected) 21.sp else 14.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                     )
                 }
