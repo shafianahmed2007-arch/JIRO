@@ -58,7 +58,6 @@ fun FocusScreen() {
     var pomodoro by remember { mutableStateOf(true) }
     var customHours by remember { mutableIntStateOf(0) }
     var customMinutes by remember { mutableIntStateOf(39) }
-    var liquidMode by remember { mutableStateOf(true) }
     var running by remember { mutableStateOf(false) }
     var completed by remember { mutableStateOf(false) }
     var isBreak by remember { mutableStateOf(false) }
@@ -132,6 +131,13 @@ fun FocusScreen() {
             drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .03f), topLeft = Offset(w * (.76f + .065f * shapePhase), h * (.66f - .055f * shapePhase)), size = androidx.compose.ui.geometry.Size(w * .15f, w * .15f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
             drawCircle(Color(0xFF8CB8FF).copy(alpha = .07f), radius = 2.dp.toPx(), center = Offset(w * .13f, h * (.34f + .055f * shapePhase)))
             drawCircle(Color(0xFF8CB8FF).copy(alpha = .06f), radius = 2.dp.toPx(), center = Offset(w * .86f, h * (.52f - .05f * shapePhase)))
+            repeat(14) { i ->
+                val x = ((i * 73 + 31) % 997) / 997f * w
+                val baseY = ((i * 137 + 83) % 991) / 991f * h
+                val drift = kotlin.math.sin(shapePhase * 6.283f + i * .73f) * 9.dp.toPx()
+                val pulse = .025f + ((kotlin.math.sin(shapePhase * 6.283f + i) + 1f) * .018f)
+                drawCircle(Color(0xFF9BC3FF).copy(alpha = pulse), radius = (1.0f + (i % 3) * .35f).dp.toPx(), center = Offset(x, baseY + drift))
+            }
         }
 
         Column(
@@ -148,15 +154,7 @@ fun FocusScreen() {
 
             Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
 
-            Row(
-                Modifier.clip(CircleShape).background(Color(0xFF08132C)).border(1.dp, Color(0xFF1D3979), CircleShape).padding(3.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                StyleTab("Liquid", liquidMode) { liquidMode = true }
-                StyleTab("Circular", !liquidMode) { liquidMode = false }
-            }
-
-            Spacer(Modifier.weight(if (compact) .55f else .8f))
+            Spacer(Modifier.weight(if (compact) .25f else .38f))
 
             if (completed) {
                 CompletionContent(onDone = { reset() })
@@ -164,10 +162,10 @@ fun FocusScreen() {
                 // Calculate from both axes so the timer always remains a true 1:1 circle.
                 val diameter = minOf(
                     (availableWidth - 72.dp).coerceAtLeast(180.dp),
-                    availableHeight * 0.41f
-                ).coerceIn(190.dp, 320.dp)
+                    availableHeight * 0.37f
+                ).coerceIn(190.dp, 292.dp)
                 Box(Modifier.width(diameter).aspectRatio(1f), contentAlignment = Alignment.Center) {
-                    if (liquidMode) {
+                    run {
                         Box(
                             Modifier.fillMaxSize().clip(CircleShape)
                                 .background(Color(0xFF030B1D))
@@ -193,26 +191,12 @@ fun FocusScreen() {
                                 }
                                 drawPath(wavePath, Brush.horizontalGradient(listOf(Color(0xFFB7D4FF), Color(0xFF4D8CFF), Color(0xFF8BB8FF))))
                             }
-                            TimerText(remaining, isBreak, liquidMode)
+                            TimerText(remaining, isBreak)
                         }
-                    } else {
-                        Canvas(Modifier.fillMaxSize()) {
-                            val stroke = 9.dp.toPx()
-                            drawCircle(Color(0xFF10234D), style = Stroke(stroke))
-                            drawArc(
-                                brush = Brush.sweepGradient(listOf(Color(0xFF244DCA), Color(0xFF9CC4FF), Color(0xFF3675FF), Color(0xFF244DCA))),
-                                startAngle = -90f,
-                                sweepAngle = 360f * animatedProgress,
-                                useCenter = false,
-                                style = Stroke(stroke, cap = StrokeCap.Round)
-                            )
-                            drawCircle(Color(0xFFB7D4FF).copy(alpha = .9f), radius = 3.dp.toPx(), center = Offset(size.width / 2f, 4.5.dp.toPx()))
-                        }
-                        TimerText(remaining, isBreak, liquidMode)
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(20.dp))
             Row(
                 Modifier.fillMaxWidth().height(42.dp).clip(CircleShape).background(Color(0xFF0A1530)).border(1.dp, Color(0xFF1B3268), CircleShape).padding(3.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -229,7 +213,7 @@ fun FocusScreen() {
             }
 
             if (!pomodoro && !running && !completed) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(7.dp))
                 CustomDurationPicker(
                     hours = customHours,
                     minutes = customMinutes,
@@ -249,16 +233,16 @@ fun FocusScreen() {
             } else {
                 Spacer(Modifier.height(8.dp))
             }
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(8.dp))
                 if (pomodoro) {
                     Text(if (isBreak) "5 min Break" else "25 min Focus  •  5 min Break", color = FocusMuted, fontSize = 12.sp)
                 } else {
                     Text("Custom focus session", color = FocusMuted, fontSize = 12.sp)
                 }
-                Spacer(Modifier.height(if (compact) 14.dp else 18.dp))
+                Spacer(Modifier.height(if (compact) 8.dp else 10.dp))
                 Button(
                     onClick = { running = !running },
-                    modifier = Modifier.width(174.dp).height(48.dp).shadow(14.dp, CircleShape, ambientColor = FocusBlue.copy(alpha = .35f)),
+                    modifier = Modifier.width(164.dp).height(44.dp).shadow(14.dp, CircleShape, ambientColor = FocusBlue.copy(alpha = .35f)),
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF142B61), contentColor = FocusText)
                 ) {
@@ -271,7 +255,7 @@ fun FocusScreen() {
                 }
             }
 
-            Spacer(Modifier.weight(if (compact) .55f else .8f))
+            Spacer(Modifier.height(8.dp))
         }
     }
 }
@@ -284,16 +268,6 @@ private fun ModeTab(label: String, selected: Boolean, modifier: Modifier, enable
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) { Text(label, color = if (selected) Color.White else FocusMuted, fontSize = 12.sp) }
-}
-
-@Composable
-private fun StyleTab(label: String, selected: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.clip(CircleShape)
-            .background(if (selected) Brush.horizontalGradient(listOf(Color(0xFF245DDF), Color(0xFF142D70))) else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)))
-            .clickable(onClick = onClick).padding(horizontal = 15.dp, vertical = 7.dp),
-        contentAlignment = Alignment.Center
-    ) { Text(label, color = if (selected) Color.White else FocusMuted, fontSize = 11.sp) }
 }
 
 @Composable
@@ -314,11 +288,11 @@ private fun CustomDurationPicker(hours: Int, minutes: Int, onHours: (Int) -> Uni
 
 @Composable
 private fun NumberWheel(value: Int, maxValue: Int, unit: String, onValue: (Int) -> Unit) {
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (value - 1).coerceAtLeast(0))
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = value.coerceIn(0, maxValue))
     LaunchedEffect(listState) {
         androidx.compose.runtime.snapshotFlow { listState.firstVisibleItemIndex }
             .distinctUntilChanged()
-            .collect { first -> onValue((first + 1).coerceIn(0, maxValue)) }
+            .collect { first -> onValue(first.coerceIn(0, maxValue)) }
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(94.dp)) {
         LazyColumn(
@@ -329,7 +303,7 @@ private fun NumberWheel(value: Int, maxValue: Int, unit: String, onValue: (Int) 
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             items(maxValue + 1) { index ->
-                val selected = index == listState.firstVisibleItemIndex + 1
+                val selected = index == listState.firstVisibleItemIndex
                 Box(Modifier.fillMaxWidth().height(38.dp), contentAlignment = Alignment.Center) {
                     Text(
                         "%02d".format(index),
@@ -345,7 +319,7 @@ private fun NumberWheel(value: Int, maxValue: Int, unit: String, onValue: (Int) 
 }
 
 @Composable
-private fun TimerText(seconds: Int, isBreak: Boolean, liquid: Boolean) {
+private fun TimerText(seconds: Int, isBreak: Boolean) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(
             "%02d:%02d".format(seconds / 60, seconds % 60),
