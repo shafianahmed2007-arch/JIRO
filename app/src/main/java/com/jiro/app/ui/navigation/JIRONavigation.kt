@@ -25,7 +25,7 @@ import com.jiro.app.ui.theme.NavyBackground
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Home
 
 private data class NavItem(val route: String, val label: String, val icon: ImageVector)
 
@@ -42,7 +42,7 @@ fun JIRONavigation() {
     }
 
     val items = listOf(
-        NavItem("focus", "Focus", Icons.Rounded.Timer),
+        NavItem("focus", "Focus", Icons.Rounded.Home),
         NavItem("habit", "Habit Track", Icons.Rounded.BarChart),
         NavItem("schedule", "Scheduling", Icons.Rounded.CalendarMonth)
     )

@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.*
@@ -63,6 +64,9 @@ fun FocusScreen() {
     var isBreak by remember { mutableStateOf(false) }
     var totalSeconds by remember { mutableIntStateOf(25 * 60) }
     var remaining by remember { mutableIntStateOf(25 * 60) }
+    val context = LocalContext.current
+    val streakPrefs = remember { context.getSharedPreferences("jiro_focus_streak", android.content.Context.MODE_PRIVATE) }
+    var streakDays by remember { mutableIntStateOf(streakPrefs.getInt("days", 0)) }
     val progress = if (totalSeconds <= 0) 0f else remaining.toFloat() / totalSeconds
     val animatedProgress by animateFloatAsState(progress, tween(700, easing = FastOutSlowInEasing), label = "focusProgress")
     val ambientMotion = rememberInfiniteTransition(label = "ambientMotion")
@@ -82,6 +86,14 @@ fun FocusScreen() {
                 running = false
                 completed = true
                 isBreak = false
+                val today = java.time.LocalDate.now()
+                val todayKey = today.toString()
+                val lastKey = streakPrefs.getString("last_day", "") ?: ""
+                if (lastKey != todayKey) {
+                    val lastDay = runCatching { java.time.LocalDate.parse(lastKey) }.getOrNull()
+                    streakDays = if (lastDay == today.minusDays(1)) streakDays + 1 else 1
+                    streakPrefs.edit().putInt("days", streakDays).putString("last_day", todayKey).apply()
+                }
             }
         }
     }
@@ -283,6 +295,36 @@ fun FocusScreen() {
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)
                 )
+                Spacer(Modifier.height(if (compact) 22.dp else 34.dp))
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 22.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        repeat(5) { index ->
+                            val lit = index == 0
+                            Box(
+                                Modifier.size(if (lit) 6.dp else 5.dp)
+                                    .shadow(if (lit) 7.dp else 0.dp, CircleShape)
+                                    .background(if (lit) Color(0xFF18A5FF) else Color(0xFF172747), CircleShape)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(15.dp))
+                    Box(Modifier.width(1.dp).height(19.dp).background(Color(0xFF52688F).copy(alpha = .55f)))
+                    Spacer(Modifier.width(15.dp))
+                    Text("Focus Streak", color = FocusMuted, fontSize = 11.sp)
+                    Spacer(Modifier.width(13.dp))
+                    Text(
+                        "$streakDays Days",
+                        color = FocusText,
+                        fontFamily = FocusPixel,
+                        fontSize = 11.sp,
+                        letterSpacing = .2.sp,
+                        maxLines = 1
+                    )
+                }
             }
 
             Spacer(Modifier.height(5.dp))
