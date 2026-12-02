@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.*
 import com.jiro.app.ui.screens.*
 import com.jiro.app.ui.theme.NavyBackground
@@ -55,31 +54,41 @@ fun JIRONavigation() {
             val selectedRoute = current?.destination?.route ?: "focus"
             val selectedIndex = items.indexOfFirst { it.route == selectedRoute }.coerceAtLeast(0)
             Box(
-                Modifier.fillMaxWidth().background(NavyBackground).padding(horizontal = 18.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().background(Color.Transparent).padding(bottom = 7.dp, top = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 BoxWithConstraints(
-                    Modifier.fillMaxWidth().height(72.dp)
-                        .background(Brush.verticalGradient(listOf(Color(0xCC0B1734), Color(0xB307122B))), RoundedCornerShape(38.dp))
-                        .border(1.dp, Color(0xFF668DDA).copy(alpha = .24f), RoundedCornerShape(38.dp))
-                        .padding(horizontal = 8.dp, vertical = 7.dp)
+                    Modifier.fillMaxWidth(.82f).widthIn(max = 350.dp).height(68.dp)
+                        .background(
+                            Brush.verticalGradient(listOf(Color(0xCC101C38), Color(0xB308142D))),
+                            RoundedCornerShape(40.dp)
+                        )
+                        .border(1.dp, Color(0xFF7899D8).copy(alpha = .30f), RoundedCornerShape(40.dp))
+                        .padding(horizontal = 9.dp, vertical = 7.dp)
                 ) {
                     val slotWidth = maxWidth / 3
                     val indicatorX by animateDpAsState(
-                        targetValue = slotWidth * selectedIndex + (slotWidth - 54.dp) / 2,
-                        animationSpec = tween(420, easing = FastOutSlowInEasing),
-                        label = "navIndicatorPosition"
+                        targetValue = slotWidth * selectedIndex + (slotWidth - 48.dp) / 2,
+                        animationSpec = tween(460, easing = FastOutSlowInEasing),
+                        label = "navBubblePosition"
                     )
                     Box(
-                        Modifier.offset(x = indicatorX).size(width = 54.dp, height = 42.dp).align(Alignment.TopStart)
-                            .background(Brush.verticalGradient(listOf(Color(0xFF2865FF).copy(.34f), Color(0xFF173B91).copy(.22f))), CircleShape)
-                            .border(1.dp, Color(0xFF78A8FF).copy(alpha = .30f), CircleShape)
+                        Modifier.offset(x = indicatorX).size(48.dp).align(Alignment.CenterStart)
+                            .background(
+                                Brush.radialGradient(listOf(Color(0xFF4D88FF).copy(alpha = .42f), Color(0xFF1C4CB8).copy(alpha = .22f), Color.Transparent)),
+                                CircleShape
+                            )
+                            .border(1.dp, Color(0xFF8AB5FF).copy(alpha = .34f), CircleShape)
                     )
                     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                         items.forEachIndexed { index, item ->
                             val selected = index == selectedIndex
-                            val iconScale by animateFloatAsState(if (selected) 1.10f else 1f, tween(300, easing = FastOutSlowInEasing), label = "navIconScale$index")
-                            Column(
+                            val scale by animateFloatAsState(
+                                targetValue = if (selected) 1.13f else 1f,
+                                animationSpec = tween(320, easing = FastOutSlowInEasing),
+                                label = "navScale$index"
+                            )
+                            Box(
                                 Modifier.weight(1f).fillMaxHeight().clickable {
                                     nav.navigate(item.route) {
                                         popUpTo(nav.graph.startDestinationId) { saveState = true }
@@ -87,12 +96,14 @@ fun JIRONavigation() {
                                         restoreState = true
                                     }
                                 },
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
+                                contentAlignment = Alignment.Center
                             ) {
-                                Icon(item.icon, contentDescription = item.label, tint = if (selected) Color(0xFFDCE9FF) else Color(0xFF8FA7D0), modifier = Modifier.size(23.dp).scale(iconScale))
-                                Spacer(Modifier.height(4.dp))
-                                Text(item.label, color = if (selected) Color(0xFFEAF2FF) else Color(0xFF8FA7D0), fontSize = 10.sp, maxLines = 1)
+                                Icon(
+                                    item.icon,
+                                    contentDescription = item.label,
+                                    tint = if (selected) Color(0xFFEAF2FF) else Color(0xFF8FA7D0),
+                                    modifier = Modifier.size(25.dp).scale(scale)
+                                )
                             }
                         }
                     }

@@ -131,13 +131,26 @@ fun FocusScreen() {
             drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .03f), topLeft = Offset(w * (.76f + .065f * shapePhase), h * (.66f - .055f * shapePhase)), size = androidx.compose.ui.geometry.Size(w * .15f, w * .15f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
             drawCircle(Color(0xFF8CB8FF).copy(alpha = .07f), radius = 2.dp.toPx(), center = Offset(w * .13f, h * (.34f + .055f * shapePhase)))
             drawCircle(Color(0xFF8CB8FF).copy(alpha = .06f), radius = 2.dp.toPx(), center = Offset(w * .86f, h * (.52f - .05f * shapePhase)))
-            repeat(14) { i ->
+            repeat(22) { i ->
                 val x = ((i * 73 + 31) % 997) / 997f * w
                 val baseY = ((i * 137 + 83) % 991) / 991f * h
-                val drift = kotlin.math.sin(shapePhase * 6.283f + i * .73f) * 9.dp.toPx()
-                val pulse = .025f + ((kotlin.math.sin(shapePhase * 6.283f + i) + 1f) * .018f)
-                drawCircle(Color(0xFF9BC3FF).copy(alpha = pulse), radius = (1.0f + (i % 3) * .35f).dp.toPx(), center = Offset(x, baseY + drift))
+                val drift = kotlin.math.sin(shapePhase * 6.283f + i * .73f) * 15.dp.toPx()
+                val pulse = .035f + ((kotlin.math.sin(shapePhase * 6.283f + i) + 1f) * .035f)
+                val radius = (1.1f + (i % 3) * .45f).dp.toPx()
+                drawCircle(Color(0xFF9BC3FF).copy(alpha = pulse), radius = radius, center = Offset(x, baseY + drift))
             }
+            // Slow, soft blue nebula glows that drift independently behind the timer.
+            val glowShift = kotlin.math.sin(shapePhase * 6.283f) * 18.dp.toPx()
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0xFF2D69FF).copy(alpha = .11f), Color.Transparent), Offset(w * .16f, h * .62f + glowShift), w * .24f),
+                radius = w * .24f,
+                center = Offset(w * .16f, h * .62f + glowShift)
+            )
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0xFF6CA2FF).copy(alpha = .085f), Color.Transparent), Offset(w * .88f, h * .34f - glowShift), w * .20f),
+                radius = w * .20f,
+                center = Offset(w * .88f, h * .34f - glowShift)
+            )
         }
 
         Column(
@@ -154,16 +167,13 @@ fun FocusScreen() {
 
             Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
 
-            Spacer(Modifier.weight(if (compact) .25f else .38f))
+            Spacer(Modifier.height(if (compact) 18.dp else 26.dp))
 
             if (completed) {
                 CompletionContent(onDone = { reset() })
             } else {
                 // Calculate from both axes so the timer always remains a true 1:1 circle.
-                val diameter = minOf(
-                    (availableWidth - 72.dp).coerceAtLeast(180.dp),
-                    availableHeight * 0.37f
-                ).coerceIn(190.dp, 292.dp)
+                val diameter = (availableWidth - 72.dp).coerceIn(190.dp, 292.dp)
                 Box(Modifier.width(diameter).aspectRatio(1f), contentAlignment = Alignment.Center) {
                     run {
                         Box(
@@ -196,7 +206,7 @@ fun FocusScreen() {
                     }
                 }
 
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(if (compact) 14.dp else 18.dp))
             Row(
                 Modifier.fillMaxWidth().height(42.dp).clip(CircleShape).background(Color(0xFF0A1530)).border(1.dp, Color(0xFF1B3268), CircleShape).padding(3.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -233,13 +243,13 @@ fun FocusScreen() {
             } else {
                 Spacer(Modifier.height(8.dp))
             }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 if (pomodoro) {
                     Text(if (isBreak) "5 min Break" else "25 min Focus  •  5 min Break", color = FocusMuted, fontSize = 12.sp)
                 } else {
                     Text("Custom focus session", color = FocusMuted, fontSize = 12.sp)
                 }
-                Spacer(Modifier.height(if (compact) 8.dp else 10.dp))
+                Spacer(Modifier.height(if (compact) 7.dp else 9.dp))
                 Button(
                     onClick = { running = !running },
                     modifier = Modifier.width(164.dp).height(44.dp).shadow(14.dp, CircleShape, ambientColor = FocusBlue.copy(alpha = .35f)),
@@ -253,9 +263,29 @@ fun FocusScreen() {
                 if (running || remaining != totalSeconds) {
                     TextButton(onClick = { reset() }) { Text("Reset", color = FocusMuted, fontSize = 11.sp) }
                 }
+                Spacer(Modifier.height(9.dp))
+                val dailyQuotes = listOf(
+                    "Small steps. Deep focus. Real progress.",
+                    "One focused hour can change your whole day.",
+                    "Begin where you are. Make this session count.",
+                    "Protect your attention. Build something meaningful.",
+                    "Consistency turns effort into progress.",
+                    "Do the work quietly. Let progress speak.",
+                    "Focus on the next task, not the whole mountain."
+                )
+                val quote = dailyQuotes[java.time.LocalDate.now().dayOfYear % dailyQuotes.size]
+                Text(
+                    text = "“$quote”",
+                    color = FocusMuted.copy(alpha = .82f),
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp,
+                    maxLines = 2,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)
+                )
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(5.dp))
         }
     }
 }
