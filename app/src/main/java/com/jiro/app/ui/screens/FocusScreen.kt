@@ -124,14 +124,14 @@ fun FocusScreen() {
             drawCircle(Brush.radialGradient(listOf(Color(0xFF09245F).copy(.26f), Color.Transparent), Offset(w, h), w * .72f), w * .72f, Offset(w, h))
 
             // Very subtle geometric accents, matching the Welcome / Get Started atmosphere.
-            drawCircle(Color(0xFF568BFF).copy(alpha = .045f), radius = w * .24f, center = Offset(w * (.96f - .035f * shapePhase), h * (.18f + .025f * shapePhase)), style = Stroke(width = 1.2.dp.toPx()))
+            drawCircle(Color(0xFF568BFF).copy(alpha = .045f), radius = w * .24f, center = Offset(w * (.94f - .075f * shapePhase), h * (.20f + .055f * shapePhase)), style = Stroke(width = 1.2.dp.toPx()))
             drawCircle(Color(0xFF568BFF).copy(alpha = .035f), radius = w * .34f, center = Offset(w * (.96f - .035f * shapePhase), h * (.18f + .025f * shapePhase)), style = Stroke(width = 1.dp.toPx()))
-            rotate(degrees = shapePhase * 18f, pivot = Offset(w * .16f, h * .58f)) {
+            rotate(degrees = shapePhase * 42f, pivot = Offset(w * .16f, h * .58f)) {
                 drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .035f), topLeft = Offset(w * .05f, h * .48f), size = androidx.compose.ui.geometry.Size(w * .22f, w * .22f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
             }
-            drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .03f), topLeft = Offset(w * (.78f + .025f * shapePhase), h * (.68f - .025f * shapePhase)), size = androidx.compose.ui.geometry.Size(w * .15f, w * .15f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
-            drawCircle(Color(0xFF8CB8FF).copy(alpha = .07f), radius = 2.dp.toPx(), center = Offset(w * .13f, h * (.34f + .025f * shapePhase)))
-            drawCircle(Color(0xFF8CB8FF).copy(alpha = .06f), radius = 2.dp.toPx(), center = Offset(w * .86f, h * (.52f - .02f * shapePhase)))
+            drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .03f), topLeft = Offset(w * (.76f + .065f * shapePhase), h * (.66f - .055f * shapePhase)), size = androidx.compose.ui.geometry.Size(w * .15f, w * .15f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
+            drawCircle(Color(0xFF8CB8FF).copy(alpha = .07f), radius = 2.dp.toPx(), center = Offset(w * .13f, h * (.34f + .055f * shapePhase)))
+            drawCircle(Color(0xFF8CB8FF).copy(alpha = .06f), radius = 2.dp.toPx(), center = Offset(w * .86f, h * (.52f - .05f * shapePhase)))
         }
 
         Column(

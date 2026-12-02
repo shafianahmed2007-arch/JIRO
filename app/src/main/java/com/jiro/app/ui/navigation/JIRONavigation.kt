@@ -4,6 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.*
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.scale
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -75,7 +78,7 @@ fun JIRONavigation() {
                             unselectedIconColor = Color(0xFF9AAED0),
                             unselectedTextColor = Color(0xFF9AAED0)
                         ),
-                        icon = { Icon(item.icon, null, modifier = Modifier.size(24.dp)) },
+                        icon = { val iconScale by animateFloatAsState(if (selected == item.route) 1.12f else 1f, animationSpec = tween(260), label = "navIconScale"); Icon(item.icon, null, modifier = Modifier.size(24.dp).scale(iconScale)) },
                         label = { Text(if (item.route == "habit") "Habit Track" else item.label) }
                     )
                 }
