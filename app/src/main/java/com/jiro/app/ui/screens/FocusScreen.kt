@@ -144,7 +144,7 @@ fun FocusScreen() {
             drawCircle(Color(0xFF8CB8FF).copy(alpha = .07f), radius = 2.dp.toPx(), center = Offset(w * .13f, h * (.34f + .055f * shapePhase)))
             drawCircle(Color(0xFF8CB8FF).copy(alpha = .06f), radius = 2.dp.toPx(), center = Offset(w * .86f, h * (.52f - .05f * shapePhase)))
             // Floating dust motes: each particle drifts on its own slow path and softly pulses.
-            repeat(30) { i ->
+            repeat(14) { i ->
                 val seed = i.toFloat()
                 val baseX = ((i * 73 + 31) % 997) / 997f * w
                 val baseY = ((i * 137 + 83) % 991) / 991f * h
@@ -295,13 +295,13 @@ fun FocusScreen() {
             } else {
                 Spacer(Modifier.height(8.dp))
             }
-                Spacer(Modifier.height(if (!pomodoro) 1.dp else 6.dp))
+                Spacer(Modifier.height(6.dp))
                 if (pomodoro) {
                     Text(if (isBreak) "5 min Break" else "25 min Focus  •  5 min Break", color = FocusMuted, fontSize = 12.sp)
                 } else {
                     Text("Custom focus session", color = FocusMuted, fontSize = 12.sp)
                 }
-                Spacer(Modifier.height(if (!pomodoro) 1.dp else if (compact) 7.dp else 9.dp))
+                Spacer(Modifier.height(if (compact) 7.dp else 9.dp))
                 Button(
                     onClick = { running = !running },
                     modifier = Modifier.width(164.dp).height(44.dp).shadow(14.dp, CircleShape, ambientColor = FocusBlue.copy(alpha = .35f)),
@@ -315,7 +315,7 @@ fun FocusScreen() {
                 if (running || remaining != totalSeconds) {
                     TextButton(onClick = { reset() }) { Text("Reset", color = FocusMuted, fontSize = 11.sp) }
                 }
-                Spacer(Modifier.height(if (!pomodoro) 3.dp else 9.dp))
+                Spacer(Modifier.height(9.dp))
                 val dailyQuotes = listOf(
                     "Small steps. Deep focus. Real progress.",
                     "One focused hour can change your whole day.",
