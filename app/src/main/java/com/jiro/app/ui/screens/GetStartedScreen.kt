@@ -17,6 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -36,10 +39,16 @@ private val StartPixel = FontFamily(Font(R.font.silkscreen_regular))
 fun GetStartedScreen(onGetStarted: () -> Unit) {
     var launching by remember { mutableStateOf(false) }
     val lightExpansion = remember { Animatable(0f) }
+    val buttonAlpha = remember { Animatable(1f) }
 
     LaunchedEffect(launching) {
         if (launching) {
-            lightExpansion.animateTo(1f, animationSpec = tween(1050))
+            coroutineScope {
+                val fade = launch { buttonAlpha.animateTo(0f, animationSpec = tween(220)) }
+                val expansion = launch { lightExpansion.animateTo(1f, animationSpec = tween(1050)) }
+                fade.join()
+                expansion.join()
+            }
             delay(120)
             onGetStarted()
         }
@@ -158,6 +167,7 @@ fun GetStartedScreen(onGetStarted: () -> Unit) {
                         )
                     )
                     .border(1.dp, Color(0xFF557FD7).copy(alpha = .55f), RoundedCornerShape(30.dp))
+                    .graphicsLayer { alpha = buttonAlpha.value }
                     .clickable(enabled = !launching) { launching = true }
                     .padding(horizontal = 22.dp),
                 verticalAlignment = Alignment.CenterVertically,

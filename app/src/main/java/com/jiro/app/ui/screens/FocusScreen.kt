@@ -189,10 +189,11 @@ fun FocusScreen() {
                 Box(Modifier.width(diameter).aspectRatio(1f), contentAlignment = Alignment.Center) {
                     run {
                         Box(
-                            Modifier.fillMaxSize().clip(CircleShape)
+                            Modifier.fillMaxSize()
+                                .shadow(34.dp, CircleShape, ambientColor = FocusBlue.copy(alpha = .72f), spotColor = FocusBright.copy(alpha = .62f))
+                                .clip(CircleShape)
                                 .background(Color(0xFF030B1D))
-                                .border(2.dp, Color(0xFF4C83FF), CircleShape)
-                                .shadow(20.dp, CircleShape, ambientColor = FocusBlue.copy(alpha = .28f)),
+                                .border(2.dp, Color(0xFF4C83FF), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Canvas(Modifier.fillMaxSize()) {
@@ -218,7 +219,7 @@ fun FocusScreen() {
                     }
                 }
 
-                Spacer(Modifier.height(if (compact) 14.dp else 18.dp))
+                Spacer(Modifier.height(if (compact) 54.dp else 62.dp))
             Row(
                 Modifier.fillMaxWidth().height(42.dp).clip(CircleShape).background(Color(0xFF0A1530)).border(1.dp, Color(0xFF1B3268), CircleShape).padding(3.dp),
                 verticalAlignment = Alignment.CenterVertically
