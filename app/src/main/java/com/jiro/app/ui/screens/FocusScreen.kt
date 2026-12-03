@@ -435,15 +435,6 @@ fun FocusScreen() {
                     )
                 }
             }
-            if (running && pomodoro) {
-                CosmicWave(
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(30.dp)
-                        .offset(y = 14.dp)
-                        .clipToBounds()
-                )
-            }
             if (running && !pomodoro) {
                 CosmicWave(
                     modifier = Modifier.align(Alignment.BottomCenter)
