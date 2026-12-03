@@ -163,7 +163,7 @@ fun FocusScreen() {
     BoxWithConstraints(
         Modifier.fillMaxSize().background(FocusBg)
     ) {
-        val compact = maxHeight < 700.dp
+        val compact = maxHeight < 780.dp || !accessibilityEnabled
         val availableWidth = maxWidth
         val availableHeight = maxHeight
         Canvas(Modifier.fillMaxSize()) {
@@ -248,8 +248,6 @@ fun FocusScreen() {
             }
 
             Spacer(Modifier.height(if (!pomodoro) 2.dp else if (compact) 8.dp else 14.dp))
-
-            Spacer(Modifier.height(if (!pomodoro) 2.dp else if (compact) 18.dp else 26.dp))
 
             if (completed) {
                 CompletionContent(onDone = { reset() })
@@ -580,50 +578,78 @@ private fun CosmicWave(modifier: Modifier = Modifier) {
         val w = size.width
         val h = size.height
         val centerY = h * 0.52f
-        val baseBlue = Color(0xFF4388FF)
-        val layers = listOf(
-            Triple(0.18f, 0.34f, 0.0f),
-            Triple(0.13f, 0.50f, 1.65f),
-            Triple(0.08f, 0.68f, 3.1f)
-        )
+        val tau = (2f * Math.PI).toFloat()
+        val blue = Color(0xFF4388FF)
+        val bright = Color(0xFF9CC8FF)
 
-        // Draw only bounded wave strokes: no oversized radial fills or opaque shapes.
-        layers.forEachIndexed { index, layer ->
-            val amplitude = h * layer.first
-            val frequency = layer.second
-            val offset = layer.third
+        fun wavePath(amplitude: Float, cycles: Float, phaseOffset: Float): androidx.compose.ui.graphics.Path {
             val path = androidx.compose.ui.graphics.Path()
-            val steps = 72
+            val steps = 100
             for (step in 0..steps) {
-                val normalized = step.toFloat() / steps
-                val x = w * normalized
-                val envelope = kotlin.math.sin((normalized * Math.PI).toFloat()).coerceAtLeast(0f)
+                val xRatio = step.toFloat() / steps
+                val x = w * xRatio
                 val y = centerY +
-                    kotlin.math.sin(normalized * frequency * 2f * Math.PI.toFloat() + phase + offset) * amplitude * envelope
+                    kotlin.math.sin(xRatio * cycles * tau + phase + phaseOffset) * amplitude
                 if (step == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
-            val alpha = (0.34f - index * 0.065f) * shimmer
-            drawPath(
-                path = path,
-                color = baseBlue.copy(alpha = alpha * 0.48f),
-                style = Stroke(width = (3.2f - index * 0.5f).dp.toPx(), cap = StrokeCap.Round)
-            )
-            drawPath(
-                path = path,
-                color = (if (index == 0) Color(0xFF8DBAFF) else baseBlue).copy(alpha = alpha),
-                style = Stroke(width = (1.1f - index * 0.12f).dp.toPx(), cap = StrokeCap.Round)
-            )
+            return path
         }
 
-        // Sparse, faint points stay inside the wave's own bounds.
-        repeat(5) { index ->
-            val x = w * (index + 1) / 6f
-            val y = centerY + kotlin.math.cos(phase * 0.42f + index * 1.4f) * (h * 0.24f)
-            val alpha = (0.17f + 0.07f * ((kotlin.math.sin(phase + index) + 1f) / 2f)) * shimmer
+        val mainPath = wavePath(h * 0.29f, 1.18f, 0f)
+        val fillPath = androidx.compose.ui.graphics.Path().apply {
+            addPath(mainPath)
+            lineTo(w, h)
+            lineTo(0f, h)
+            close()
+        }
+        drawPath(
+            fillPath,
+            Brush.verticalGradient(
+                colors = listOf(
+                    Color(0xFF4388FF).copy(alpha = 0.13f * shimmer),
+                    Color(0xFF173C91).copy(alpha = 0.045f * shimmer),
+                    Color.Transparent
+                ),
+                startY = centerY - h * 0.32f,
+                endY = h
+            )
+        )
+
+        // Soft outer glow, then a crisp luminous crest.
+        drawPath(
+            mainPath,
+            color = blue.copy(alpha = 0.20f * shimmer),
+            style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round)
+        )
+        drawPath(
+            mainPath,
+            color = bright.copy(alpha = 0.72f * shimmer),
+            style = Stroke(width = 1.65.dp.toPx(), cap = StrokeCap.Round)
+        )
+
+        val secondaryPath = wavePath(h * 0.18f, 1.62f, 1.9f)
+        drawPath(
+            secondaryPath,
+            color = blue.copy(alpha = 0.42f * shimmer),
+            style = Stroke(width = 1.15.dp.toPx(), cap = StrokeCap.Round)
+        )
+
+        val finePath = wavePath(h * 0.10f, 2.05f, 3.1f)
+        drawPath(
+            finePath,
+            color = Color(0xFF6EA7FF).copy(alpha = 0.28f * shimmer),
+            style = Stroke(width = 0.8.dp.toPx(), cap = StrokeCap.Round)
+        )
+
+        // A few restrained glints follow the moving wave.
+        repeat(4) { index ->
+            val xRatio = (index + 1) / 5f
+            val y = centerY +
+                kotlin.math.sin(xRatio * 1.18f * tau + phase) * (h * 0.29f)
             drawCircle(
-                color = Color(0xFFB9D5FF).copy(alpha = alpha),
-                radius = 0.9f.dp.toPx(),
-                center = Offset(x, y)
+                color = bright.copy(alpha = 0.34f * shimmer),
+                radius = 1.dp.toPx(),
+                center = Offset(w * xRatio, y)
             )
         }
     }
