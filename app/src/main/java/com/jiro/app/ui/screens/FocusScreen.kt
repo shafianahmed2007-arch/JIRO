@@ -422,13 +422,15 @@ fun FocusScreen() {
                     )
                 }
 
-            Spacer(Modifier.height(2.dp))
-            CosmicWave(
-                modifier = Modifier.fillMaxWidth()
-                    .height(42.dp)
-                    .clipToBounds()
-            )
-            Spacer(Modifier.height(2.dp))
+            if (running) {
+                Spacer(Modifier.height(2.dp))
+                CosmicWave(
+                    modifier = Modifier.fillMaxWidth()
+                        .height(42.dp)
+                        .clipToBounds()
+                )
+                Spacer(Modifier.height(2.dp))
+            }
         }
     }
 }
@@ -599,10 +601,10 @@ private fun CosmicWave(modifier: Modifier = Modifier) {
                     kotlin.math.sin(normalized * frequency * 2f * Math.PI.toFloat() + phase + offset) * amplitude * envelope
                 if (step == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
-            val alpha = (0.15f - index * 0.03f) * shimmer
+            val alpha = (0.34f - index * 0.065f) * shimmer
             drawPath(
                 path = path,
-                color = baseBlue.copy(alpha = alpha * 0.30f),
+                color = baseBlue.copy(alpha = alpha * 0.48f),
                 style = Stroke(width = (3.2f - index * 0.5f).dp.toPx(), cap = StrokeCap.Round)
             )
             drawPath(
@@ -616,7 +618,7 @@ private fun CosmicWave(modifier: Modifier = Modifier) {
         repeat(5) { index ->
             val x = w * (index + 1) / 6f
             val y = centerY + kotlin.math.cos(phase * 0.42f + index * 1.4f) * (h * 0.24f)
-            val alpha = (0.08f + 0.035f * ((kotlin.math.sin(phase + index) + 1f) / 2f)) * shimmer
+            val alpha = (0.17f + 0.07f * ((kotlin.math.sin(phase + index) + 1f) / 2f)) * shimmer
             drawCircle(
                 color = Color(0xFFB9D5FF).copy(alpha = alpha),
                 radius = 0.9f.dp.toPx(),
