@@ -164,7 +164,7 @@ fun FocusScreen() {
     BoxWithConstraints(
         Modifier.fillMaxSize().background(FocusBg)
     ) {
-        val compact = maxHeight < 780.dp || !accessibilityEnabled
+        val compact = maxHeight < 780.dp
         val availableWidth = maxWidth
         val availableHeight = maxHeight
         Canvas(Modifier.fillMaxSize()) {
@@ -234,7 +234,7 @@ fun FocusScreen() {
             if (!accessibilityEnabled) {
                 Spacer(Modifier.height(5.dp))
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    Modifier.fillMaxWidth().height(33.dp).clip(RoundedCornerShape(12.dp))
                         .background(Color(0xFF102653).copy(alpha = .88f))
                         .border(1.dp, Color(0xFF3C75E8), RoundedCornerShape(12.dp))
                         .clickable {
@@ -246,6 +246,9 @@ fun FocusScreen() {
                     Spacer(Modifier.width(8.dp))
                     Text("Turn on Accessibility to enter Focus Mode", color = FocusText, fontSize = 10.sp, maxLines = 2)
                 }
+            } else {
+                // Keep the same reserved space after Accessibility is enabled.
+                Spacer(Modifier.height(38.dp))
             }
 
             Spacer(Modifier.height(if (!pomodoro) 2.dp else if (compact) 8.dp else 14.dp))
@@ -434,7 +437,9 @@ fun FocusScreen() {
             if (running) {
                 Spacer(Modifier.height(2.dp))
                 CosmicWave(
-                    modifier = Modifier.fillMaxWidth()
+                    // Column is inset by 22dp; use the full screen width and center it
+                    // so the wave reaches both physical screen edges.
+                    modifier = Modifier.width(availableWidth)
                         .height(42.dp)
                         .clipToBounds()
                 )
