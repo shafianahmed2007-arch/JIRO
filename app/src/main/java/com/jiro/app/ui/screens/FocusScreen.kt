@@ -219,6 +219,7 @@ fun FocusScreen() {
             )
         }
 
+        Box(Modifier.fillMaxSize()) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = if (compact) 10.dp else 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -239,12 +240,12 @@ fun FocusScreen() {
                         .border(1.dp, Color(0xFF3C75E8), RoundedCornerShape(12.dp))
                         .clickable {
                             context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        }.padding(horizontal = 12.dp, vertical = 9.dp),
+                        }.padding(horizontal = 12.dp, vertical = 0.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Rounded.Check, contentDescription = null, tint = FocusBright, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Turn on Accessibility to enter Focus Mode", color = FocusText, fontSize = 10.sp, maxLines = 2)
+                    Text("Turn on Accessibility to enter Focus Mode", color = FocusText, fontSize = 9.sp, maxLines = 1, softWrap = false)
                 }
             } else {
                 // Keep the same reserved space after Accessibility is enabled.
@@ -434,17 +435,6 @@ fun FocusScreen() {
                     )
                 }
 
-            if (running) {
-                Spacer(Modifier.height(2.dp))
-                CosmicWave(
-                    // Column is inset by 22dp; use the full screen width and center it
-                    // so the wave reaches both physical screen edges.
-                    modifier = Modifier.width(availableWidth)
-                        .height(42.dp)
-                        .clipToBounds()
-                )
-                Spacer(Modifier.height(2.dp))
-            }
 
         }
     }
@@ -666,6 +656,14 @@ private fun CosmicWave(modifier: Modifier = Modifier) {
                 color = bright.copy(alpha = 0.34f * shimmer),
                 radius = 1.dp.toPx(),
                 center = Offset(w * xRatio, y)
+            )
+        }
+        if (running) {
+            CosmicWave(
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(42.dp)
+                    .clipToBounds()
             )
         }
     }
