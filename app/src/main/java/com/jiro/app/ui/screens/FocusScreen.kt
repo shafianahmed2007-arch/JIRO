@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -394,7 +395,7 @@ fun FocusScreen() {
                     Modifier.fillMaxWidth()
                         .padding(horizontal = 22.dp)
                         .heightIn(min = 30.dp)
-                        .androidx.compose.ui.zIndex(2f),
+                        .zIndex(2f),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
@@ -416,7 +417,7 @@ fun FocusScreen() {
                         color = Color(0xFFB8C9E8),
                         fontSize = 11.sp,
                         maxLines = 1,
-                        modifier = Modifier.androidx.compose.ui.zIndex(2f)
+                        modifier = Modifier.zIndex(2f)
                     )
                     Spacer(Modifier.width(13.dp))
                     Text(
@@ -426,7 +427,7 @@ fun FocusScreen() {
                         fontSize = 11.sp,
                         letterSpacing = .2.sp,
                         maxLines = 1,
-                        modifier = Modifier.androidx.compose.ui.zIndex(2f)
+                        modifier = Modifier.zIndex(2f)
                     )
                 }
 
