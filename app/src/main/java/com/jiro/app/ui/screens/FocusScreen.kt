@@ -36,6 +36,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -423,7 +424,9 @@ fun FocusScreen() {
 
             Spacer(Modifier.height(2.dp))
             CosmicWave(
-                modifier = Modifier.fillMaxWidth().height(42.dp)
+                modifier = Modifier.fillMaxWidth()
+                    .height(42.dp)
+                    .clipToBounds()
             )
             Spacer(Modifier.height(2.dp))
         }
@@ -570,7 +573,7 @@ private fun CosmicWave(modifier: Modifier = Modifier) {
         label = "cosmicWaveShimmer"
     )
 
-    Canvas(modifier) {
+    Canvas(modifier.clipToBounds()) {
         val w = size.width
         val h = size.height
         val centerY = h * 0.52f
