@@ -434,8 +434,15 @@ fun FocusScreen() {
                         modifier = Modifier.zIndex(2f)
                     )
                 }
-
-
+            }
+            if (running) {
+                CosmicWave(
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(42.dp)
+                        .clipToBounds()
+                )
+            }
         }
     }
 }
