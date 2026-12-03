@@ -24,6 +24,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import android.provider.Settings
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.ComponentName
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.*
@@ -59,12 +63,16 @@ fun FocusScreen() {
     var pomodoro by remember { mutableStateOf(true) }
     var customHours by remember { mutableIntStateOf(0) }
     var customMinutes by remember { mutableIntStateOf(39) }
-    var running by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val focusPrefs = remember { context.getSharedPreferences("jiro_focus_lock", android.content.Context.MODE_PRIVATE) }
+    val initialEndAt = remember { focusPrefs.getLong("end_at", 0L) }
+    val initialActive = remember { focusPrefs.getBoolean("active", false) && initialEndAt > System.currentTimeMillis() }
+    var accessibilityEnabled by remember { mutableStateOf(isJiroAccessibilityEnabled(context)) }
+    var running by remember { mutableStateOf(initialActive) }
     var completed by remember { mutableStateOf(false) }
     var isBreak by remember { mutableStateOf(false) }
-    var totalSeconds by remember { mutableIntStateOf(25 * 60) }
-    var remaining by remember { mutableIntStateOf(25 * 60) }
-    val context = LocalContext.current
+    var totalSeconds by remember { mutableIntStateOf(focusPrefs.getInt("total_seconds", 25 * 60)) }
+    var remaining by remember { mutableIntStateOf(if (initialActive) ((initialEndAt - System.currentTimeMillis()) / 1000L).toInt().coerceAtLeast(1).coerceAtMost(totalSeconds) else 25 * 60) }
     val streakPrefs = remember { context.getSharedPreferences("jiro_focus_streak", android.content.Context.MODE_PRIVATE) }
     var streakDays by remember { mutableIntStateOf(streakPrefs.getInt("days", 0)) }
     val progress = if (totalSeconds <= 0) 0f else remaining.toFloat() / totalSeconds
@@ -77,13 +85,16 @@ fun FocusScreen() {
         if (running && remaining > 0) {
             delay(1000)
             remaining = (remaining - 1).coerceAtLeast(0)
+            focusPrefs.edit().putInt("remaining_seconds", remaining).apply()
         } else if (running && remaining == 0) {
             if (pomodoro && !isBreak) {
                 isBreak = true
                 totalSeconds = 5 * 60
                 remaining = totalSeconds
+                focusPrefs.edit().putInt("remaining_seconds", remaining).apply()
             } else {
                 running = false
+                focusPrefs.edit().putBoolean("active", false).remove("end_at").remove("remaining_seconds").apply()
                 completed = true
                 isBreak = false
                 val today = java.time.LocalDate.now()
@@ -116,10 +127,24 @@ fun FocusScreen() {
         remaining = seconds
     }
     fun reset() {
+        if (running) return
+        focusPrefs.edit().putBoolean("active", false).remove("end_at").remove("remaining_seconds").apply()
         running = false
         completed = false
         isBreak = false
         remaining = totalSeconds
+    }
+
+    fun startLockedFocus() {
+        if (!accessibilityEnabled || running) return
+        val durationSeconds = totalSeconds + if (pomodoro) 5 * 60 else 0
+        focusPrefs.edit()
+            .putBoolean("active", true)
+            .putLong("end_at", System.currentTimeMillis() + durationSeconds * 1000L)
+            .putInt("total_seconds", totalSeconds)
+            .putInt("remaining_seconds", remaining)
+            .apply()
+        running = true
     }
 
     BoxWithConstraints(
@@ -189,6 +214,23 @@ fun FocusScreen() {
                 Spacer(Modifier.weight(1f))
                 Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF101D42)).border(1.dp, Color(0xFF3458B8), CircleShape), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = FocusText, modifier = Modifier.size(18.dp))
+                }
+            }
+
+            if (!accessibilityEnabled) {
+                Spacer(Modifier.height(5.dp))
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF102653).copy(alpha = .88f))
+                        .border(1.dp, Color(0xFF3C75E8), RoundedCornerShape(12.dp))
+                        .clickable {
+                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }.padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = FocusBright, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Turn on Accessibility to enter Focus Mode", color = FocusText, fontSize = 10.sp, maxLines = 2)
                 }
             }
 
@@ -303,16 +345,17 @@ fun FocusScreen() {
                 }
                 Spacer(Modifier.height(if (compact) 7.dp else 9.dp))
                 Button(
-                    onClick = { running = !running },
+                    onClick = { if (!running) startLockedFocus() },
+                    enabled = !running && accessibilityEnabled,
                     modifier = Modifier.width(164.dp).height(44.dp).shadow(14.dp, CircleShape, ambientColor = FocusBlue.copy(alpha = .35f)),
                     shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF142B61), contentColor = FocusText)
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF142B61), contentColor = FocusText, disabledContainerColor = Color(0xFF142B61), disabledContentColor = FocusText.copy(alpha = .78f))
                 ) {
-                    Icon(if (running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(if (running) Icons.Rounded.Check else Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(7.dp))
-                    Text(if (running) "Pause" else "Start Focus", fontSize = 13.sp)
+                    Text(if (running) "Focus Locked" else "Start Focus", fontSize = 13.sp)
                 }
-                if (running || remaining != totalSeconds) {
+                if (!running && remaining != totalSeconds) {
                     TextButton(onClick = { reset() }) { Text("Reset", color = FocusMuted, fontSize = 11.sp) }
                 }
                 Spacer(Modifier.height(9.dp))
@@ -461,4 +504,11 @@ private fun CompletionContent(onDone: () -> Unit) {
             Text("Done", fontSize = 13.sp)
         }
     }
+}
+
+
+private fun isJiroAccessibilityEnabled(context: android.content.Context): Boolean {
+    val expected = ComponentName(context, com.jiro.app.focus.FocusBlockerService::class.java).flattenToString()
+    val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
+    return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
 }

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">JIRO</string>
+    <string name="jiro_accessibility_description">Blocks selected social media apps while a JIRO Focus session is active.</string>
 </resources>
