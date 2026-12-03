@@ -421,12 +421,11 @@ fun FocusScreen() {
                     )
                 }
 
-            Spacer(Modifier.height(5.dp))
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(2.dp))
             CosmicWave(
-                modifier = Modifier.fillMaxWidth().height(88.dp)
+                modifier = Modifier.fillMaxWidth().height(42.dp)
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
         }
     }
 }
@@ -577,22 +576,12 @@ private fun CosmicWave(modifier: Modifier = Modifier) {
         val centerY = h * 0.52f
         val baseBlue = Color(0xFF4388FF)
         val layers = listOf(
-            Triple(0.17f, 0.34f, 0.0f),
-            Triple(0.12f, 0.50f, 1.65f),
-            Triple(0.075f, 0.68f, 3.1f)
+            Triple(0.18f, 0.34f, 0.0f),
+            Triple(0.13f, 0.50f, 1.65f),
+            Triple(0.08f, 0.68f, 3.1f)
         )
 
-        // A soft central nebula glow keeps the wave integrated with JIRO's background.
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(Color(0xFF2865FF).copy(alpha = 0.105f * shimmer), Color.Transparent),
-                center = Offset(w * 0.5f, centerY),
-                radius = w * 0.43f
-            ),
-            radius = w * 0.43f,
-            center = Offset(w * 0.5f, centerY)
-        )
-
+        // Draw only bounded wave strokes: no oversized radial fills or opaque shapes.
         layers.forEachIndexed { index, layer ->
             val amplitude = h * layer.first
             val frequency = layer.second
@@ -600,35 +589,36 @@ private fun CosmicWave(modifier: Modifier = Modifier) {
             val path = androidx.compose.ui.graphics.Path()
             val steps = 72
             for (step in 0..steps) {
-                val x = w * step / steps
                 val normalized = step.toFloat() / steps
+                val x = w * normalized
                 val envelope = kotlin.math.sin((normalized * Math.PI).toFloat()).coerceAtLeast(0f)
                 val y = centerY +
                     kotlin.math.sin(normalized * frequency * 2f * Math.PI.toFloat() + phase + offset) * amplitude * envelope
                 if (step == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
-            val alpha = (0.12f - index * 0.025f) * shimmer
+            val alpha = (0.15f - index * 0.03f) * shimmer
             drawPath(
                 path = path,
-                color = baseBlue.copy(alpha = alpha * 0.42f),
-                style = Stroke(width = (5f - index).dp.toPx(), cap = StrokeCap.Round)
+                color = baseBlue.copy(alpha = alpha * 0.30f),
+                style = Stroke(width = (3.2f - index * 0.5f).dp.toPx(), cap = StrokeCap.Round)
             )
             drawPath(
                 path = path,
                 color = (if (index == 0) Color(0xFF8DBAFF) else baseBlue).copy(alpha = alpha),
-                style = Stroke(width = (1.25f - index * 0.15f).dp.toPx(), cap = StrokeCap.Round)
+                style = Stroke(width = (1.1f - index * 0.12f).dp.toPx(), cap = StrokeCap.Round)
             )
         }
 
-        // Sparse, dim particles drift gently around the wave.
-        repeat(7) { index ->
-            val xRatio = (index + 1) / 8f
-            val drift = kotlin.math.sin(phase * 0.42f + index * 1.7f)
-            val x = w * xRatio + drift * 5.dp.toPx()
-            val y = centerY + kotlin.math.cos(phase * 0.55f + index * 1.3f) * (h * 0.31f)
-            val alpha = (0.10f + 0.045f * kotlin.math.sin(phase + index).let { (it + 1f) / 2f }) * shimmer
-            drawCircle(Color(0xFF9BC6FF).copy(alpha = alpha * 0.32f), 5.dp.toPx(), Offset(x, y))
-            drawCircle(Color(0xFFB9D5FF).copy(alpha = alpha), 1.15.dp.toPx(), Offset(x, y))
+        // Sparse, faint points stay inside the wave's own bounds.
+        repeat(5) { index ->
+            val x = w * (index + 1) / 6f
+            val y = centerY + kotlin.math.cos(phase * 0.42f + index * 1.4f) * (h * 0.24f)
+            val alpha = (0.08f + 0.035f * ((kotlin.math.sin(phase + index) + 1f) / 2f)) * shimmer
+            drawCircle(
+                color = Color(0xFFB9D5FF).copy(alpha = alpha),
+                radius = 0.9f.dp.toPx(),
+                center = Offset(x, y)
+            )
         }
     }
 }
