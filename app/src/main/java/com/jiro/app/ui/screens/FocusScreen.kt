@@ -391,7 +391,17 @@ fun FocusScreen() {
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)
                 )
-                Spacer(Modifier.height(if (!pomodoro) 4.dp else if (compact) 22.dp else 34.dp))
+                if (running) {
+                    Spacer(Modifier.height(2.dp))
+                    CosmicWave(
+                        modifier = Modifier.fillMaxWidth()
+                            .height(30.dp)
+                            .clipToBounds()
+                    )
+                    Spacer(Modifier.height(2.dp))
+                } else {
+                    Spacer(Modifier.height(if (!pomodoro) 4.dp else if (compact) 22.dp else 34.dp))
+                }
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 22.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -422,15 +432,7 @@ fun FocusScreen() {
                     )
                 }
 
-            if (running) {
-                Spacer(Modifier.height(2.dp))
-                CosmicWave(
-                    modifier = Modifier.fillMaxWidth()
-                        .height(42.dp)
-                        .clipToBounds()
-                )
-                Spacer(Modifier.height(2.dp))
-            }
+
         }
     }
 }
