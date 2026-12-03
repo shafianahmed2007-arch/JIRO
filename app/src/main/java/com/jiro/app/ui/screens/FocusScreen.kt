@@ -422,6 +422,11 @@ fun FocusScreen() {
                 }
 
             Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.height(14.dp))
+            CosmicWave(
+                modifier = Modifier.fillMaxWidth().height(88.dp)
+            )
+            Spacer(Modifier.height(4.dp))
         }
     }
 }
@@ -541,4 +546,89 @@ private fun isJiroAccessibilityEnabled(context: android.content.Context): Boolea
     val expected = ComponentName(context, com.jiro.app.focus.FocusBlockerService::class.java).flattenToString()
     val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
     return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
+}
+
+
+@Composable
+private fun CosmicWave(modifier: Modifier = Modifier) {
+    val motion = rememberInfiniteTransition(label = "cosmicWave")
+    val phase by motion.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * Math.PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 18000, easing = androidx.compose.animation.core.LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "cosmicWavePhase"
+    )
+    val shimmer by motion.animateFloat(
+        initialValue = 0.72f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 5200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "cosmicWaveShimmer"
+    )
+
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val centerY = h * 0.52f
+        val baseBlue = Color(0xFF4388FF)
+        val layers = listOf(
+            Triple(0.17f, 0.34f, 0.0f),
+            Triple(0.12f, 0.50f, 1.65f),
+            Triple(0.075f, 0.68f, 3.1f)
+        )
+
+        // A soft central nebula glow keeps the wave integrated with JIRO's background.
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFF2865FF).copy(alpha = 0.105f * shimmer), Color.Transparent),
+                center = Offset(w * 0.5f, centerY),
+                radius = w * 0.43f
+            ),
+            radius = w * 0.43f,
+            center = Offset(w * 0.5f, centerY)
+        )
+
+        layers.forEachIndexed { index, layer ->
+            val amplitude = h * layer.first
+            val frequency = layer.second
+            val offset = layer.third
+            val path = androidx.compose.ui.graphics.Path()
+            val steps = 72
+            for (step in 0..steps) {
+                val x = w * step / steps
+                val normalized = step.toFloat() / steps
+                val envelope = kotlin.math.sin((normalized * Math.PI).toFloat()).coerceAtLeast(0f)
+                val y = centerY +
+                    kotlin.math.sin(normalized * frequency * 2f * Math.PI.toFloat() + phase + offset) * amplitude * envelope
+                if (step == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            val alpha = (0.12f - index * 0.025f) * shimmer
+            drawPath(
+                path = path,
+                color = baseBlue.copy(alpha = alpha * 0.42f),
+                style = Stroke(width = (5f - index).dp.toPx(), cap = StrokeCap.Round)
+            )
+            drawPath(
+                path = path,
+                color = (if (index == 0) Color(0xFF8DBAFF) else baseBlue).copy(alpha = alpha),
+                style = Stroke(width = (1.25f - index * 0.15f).dp.toPx(), cap = StrokeCap.Round)
+            )
+        }
+
+        // Sparse, dim particles drift gently around the wave.
+        repeat(7) { index ->
+            val xRatio = (index + 1) / 8f
+            val drift = kotlin.math.sin(phase * 0.42f + index * 1.7f)
+            val x = w * xRatio + drift * 5.dp.toPx()
+            val y = centerY + kotlin.math.cos(phase * 0.55f + index * 1.3f) * (h * 0.31f)
+            val alpha = (0.10f + 0.045f * kotlin.math.sin(phase + index).let { (it + 1f) / 2f }) * shimmer
+            drawCircle(Color(0xFF9BC6FF).copy(alpha = alpha * 0.32f), 5.dp.toPx(), Offset(x, y))
+            drawCircle(Color(0xFFB9D5FF).copy(alpha = alpha), 1.15.dp.toPx(), Offset(x, y))
+        }
+    }
 }
