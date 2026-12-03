@@ -163,7 +163,7 @@ fun FocusScreen() {
     BoxWithConstraints(
         Modifier.fillMaxSize().background(FocusBg)
     ) {
-        val compact = maxHeight < 780.dp
+        val compact = maxHeight < 700.dp
         val availableWidth = maxWidth
         val availableHeight = maxHeight
         Canvas(Modifier.fillMaxSize()) {
@@ -247,15 +247,15 @@ fun FocusScreen() {
                 }
             }
 
+            Spacer(Modifier.height(if (!pomodoro) 2.dp else if (compact) 8.dp else 14.dp))
+
             Spacer(Modifier.height(if (!pomodoro) 2.dp else if (compact) 18.dp else 26.dp))
 
             if (completed) {
                 CompletionContent(onDone = { reset() })
             } else {
                 // Calculate from both axes so the timer always remains a true 1:1 circle.
-                val widthLimitedDiameter = (availableWidth - 72.dp).coerceIn(190.dp, 292.dp)
-                val heightLimitedDiameter = (availableHeight * if (compact) 0.30f else 0.36f).coerceIn(180.dp, 292.dp)
-                val diameter = minOf(widthLimitedDiameter, heightLimitedDiameter)
+                val diameter = (availableWidth - 72.dp).coerceIn(190.dp, 292.dp)
                 Box(Modifier.size(diameter + 40.dp), contentAlignment = Alignment.Center) {
                     Canvas(Modifier.fillMaxSize()) {
                         val c = Offset(size.width / 2f, size.height / 2f)
@@ -313,7 +313,7 @@ fun FocusScreen() {
                     }
                 }
 
-                Spacer(Modifier.height(if (!pomodoro) 6.dp else if (compact) 24.dp else 38.dp))
+                Spacer(Modifier.height(if (!pomodoro) 6.dp else if (compact) 42.dp else 50.dp))
             Row(
                 Modifier.fillMaxWidth().height(42.dp).clip(CircleShape).background(Color(0xFF0A1530)).border(1.dp, Color(0xFF1B3268), CircleShape).padding(3.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -391,17 +391,7 @@ fun FocusScreen() {
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)
                 )
-                if (running) {
-                    Spacer(Modifier.height(2.dp))
-                    CosmicWave(
-                        modifier = Modifier.fillMaxWidth()
-                            .height(30.dp)
-                            .clipToBounds()
-                    )
-                    Spacer(Modifier.height(2.dp))
-                } else {
-                    Spacer(Modifier.height(if (!pomodoro) 4.dp else if (compact) 22.dp else 34.dp))
-                }
+                Spacer(Modifier.height(if (!pomodoro) 4.dp else if (compact) 22.dp else 34.dp))
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 22.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -432,6 +422,15 @@ fun FocusScreen() {
                     )
                 }
 
+            if (running) {
+                Spacer(Modifier.height(2.dp))
+                CosmicWave(
+                    modifier = Modifier.fillMaxWidth()
+                        .height(42.dp)
+                        .clipToBounds()
+                )
+                Spacer(Modifier.height(2.dp))
+            }
 
         }
     }
