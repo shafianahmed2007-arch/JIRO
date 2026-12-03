@@ -665,13 +665,5 @@ private fun CosmicWave(modifier: Modifier = Modifier) {
                 center = Offset(w * xRatio, y)
             )
         }
-        if (running) {
-            CosmicWave(
-                modifier = Modifier.align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(42.dp)
-                    .clipToBounds()
-            )
-        }
     }
 }
