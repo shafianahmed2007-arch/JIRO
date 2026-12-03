@@ -434,8 +434,17 @@ fun FocusScreen() {
                         modifier = Modifier.zIndex(2f)
                     )
                 }
+            if (running && pomodoro) {
+                Spacer(Modifier.height(2.dp))
+                CosmicWave(
+                    modifier = Modifier.width(availableWidth)
+                        .offset(x = (-22).dp)
+                        .height(42.dp)
+                        .clipToBounds()
+                )
             }
-            if (running) {
+            }
+            if (running && !pomodoro) {
                 CosmicWave(
                     modifier = Modifier.align(Alignment.BottomCenter)
                         .fillMaxWidth()
