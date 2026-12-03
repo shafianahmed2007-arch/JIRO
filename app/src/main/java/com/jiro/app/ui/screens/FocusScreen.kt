@@ -68,6 +68,12 @@ fun FocusScreen() {
     val initialEndAt = remember { focusPrefs.getLong("end_at", 0L) }
     val initialActive = remember { focusPrefs.getBoolean("active", false) && initialEndAt > System.currentTimeMillis() }
     var accessibilityEnabled by remember { mutableStateOf(isJiroAccessibilityEnabled(context)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            accessibilityEnabled = isJiroAccessibilityEnabled(context)
+            delay(1000)
+        }
+    }
     var running by remember { mutableStateOf(initialActive) }
     var completed by remember { mutableStateOf(false) }
     var isBreak by remember { mutableStateOf(false) }
