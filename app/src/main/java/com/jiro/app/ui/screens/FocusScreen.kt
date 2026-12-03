@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import android.content.Intent
 import android.provider.Settings
 import android.accessibilityservice.AccessibilityServiceInfo
@@ -75,6 +76,11 @@ fun FocusScreen() {
         }
     }
     var running by remember { mutableStateOf(initialActive) }
+    val focusView = LocalView.current
+    SideEffect { focusView.keepScreenOn = running }
+    DisposableEffect(focusView) {
+        onDispose { focusView.keepScreenOn = false }
+    }
     var completed by remember { mutableStateOf(false) }
     var isBreak by remember { mutableStateOf(false) }
     var totalSeconds by remember { mutableIntStateOf(focusPrefs.getInt("total_seconds", 25 * 60)) }
@@ -480,14 +486,32 @@ private fun NumberWheel(value: Int, maxValue: Int, unit: String, onValue: (Int) 
 
 @Composable
 private fun TimerText(seconds: Int, isBreak: Boolean) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    val safeSeconds = seconds.coerceAtLeast(0)
+    val hours = safeSeconds / 3600
+    val minutes = (safeSeconds % 3600) / 60
+    val secs = safeSeconds % 60
+    val display = if (hours > 0) {
+        "%02d:%02d:%02d".format(hours, minutes, secs)
+    } else {
+        "%02d:%02d".format(minutes, secs)
+    }
+    val timerFontSize = when {
+        hours >= 1000 -> 19.sp
+        hours >= 100 -> 23.sp
+        hours >= 10 -> 31.sp
+        hours > 0 -> 40.sp
+        else -> 58.sp
+    }
+
+    Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
         Text(
-            "%02d:%02d".format(seconds / 60, seconds % 60),
+            display,
             color = FocusText,
             fontFamily = FocusPixel,
-            fontSize = 58.sp,
-            letterSpacing = 2.sp,
-            maxLines = 1
+            fontSize = timerFontSize,
+            letterSpacing = if (hours > 0) 0.sp else 2.sp,
+            maxLines = 1,
+            softWrap = false
         )
         if (isBreak) Text("BREAK", modifier = Modifier.align(Alignment.Center).offset(y = 42.dp), color = FocusMuted, fontSize = 9.sp, letterSpacing = 2.sp)
     }
