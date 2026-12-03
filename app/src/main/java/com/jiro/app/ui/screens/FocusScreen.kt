@@ -391,7 +391,10 @@ fun FocusScreen() {
                 )
                 Spacer(Modifier.height(if (!pomodoro) 4.dp else if (compact) 22.dp else 34.dp))
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 22.dp),
+                    Modifier.fillMaxWidth()
+                        .padding(horizontal = 22.dp)
+                        .heightIn(min = 30.dp)
+                        .androidx.compose.ui.zIndex(2f),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
@@ -408,15 +411,22 @@ fun FocusScreen() {
                     Spacer(Modifier.width(15.dp))
                     Box(Modifier.width(1.dp).height(19.dp).background(Color(0xFF52688F).copy(alpha = .55f)))
                     Spacer(Modifier.width(15.dp))
-                    Text("Focus Streak", color = FocusMuted, fontSize = 11.sp)
+                    Text(
+                        "Focus Streak",
+                        color = Color(0xFFB8C9E8),
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        modifier = Modifier.androidx.compose.ui.zIndex(2f)
+                    )
                     Spacer(Modifier.width(13.dp))
                     Text(
                         "$streakDays Days",
-                        color = FocusText,
+                        color = Color(0xFFF1F5FF),
                         fontFamily = FocusPixel,
                         fontSize = 11.sp,
                         letterSpacing = .2.sp,
-                        maxLines = 1
+                        maxLines = 1,
+                        modifier = Modifier.androidx.compose.ui.zIndex(2f)
                     )
                 }
 
@@ -559,16 +569,16 @@ private fun CosmicWave(modifier: Modifier = Modifier) {
         initialValue = 0f,
         targetValue = (2f * Math.PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 18000, easing = androidx.compose.animation.core.LinearEasing),
+            animation = tween(durationMillis = 10500, easing = androidx.compose.animation.core.LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "cosmicWavePhase"
     )
     val shimmer by motion.animateFloat(
-        initialValue = 0.72f,
+        initialValue = 0.82f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5200, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 6800, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "cosmicWaveShimmer"
