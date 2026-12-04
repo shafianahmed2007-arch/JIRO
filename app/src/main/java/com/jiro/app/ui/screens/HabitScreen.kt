@@ -198,9 +198,9 @@ fun HabitScreen() {
                     ) { Icon(Icons.Outlined.Settings, null, tint = HabitText, modifier = Modifier.size(21.dp)) }
                 }
                 Spacer(Modifier.height(25.dp))
-                Text("See Your ", color = HabitText, fontSize = 29.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Progress", color = Color(0xFF9DBEFF), fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
+                    Text("See Your ", color = HabitText, fontSize = 29.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text("Progress", color = Color(0xFF9DBEFF), fontSize = 29.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
                 Spacer(Modifier.height(3.dp))
                 Text("Track. Improve. Grow.", color = HabitMuted, fontSize = 15.sp)

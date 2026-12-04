@@ -117,7 +117,8 @@ fun FocusScreen() {
                 val completedDays = historyPrefs.getStringSet("focused_days", emptySet())?.toMutableSet() ?: mutableSetOf()
                 completedDays.add(todayKey)
                 val sessionRecords = historyPrefs.getStringSet("sessions", emptySet())?.toMutableSet() ?: mutableSetOf()
-                sessionRecords.add("$todayKey|$totalSeconds|${System.currentTimeMillis()}")
+                val completedFocusSeconds = focusPrefs.getInt("total_seconds", totalSeconds)
+                sessionRecords.add("$todayKey|$completedFocusSeconds|${System.currentTimeMillis()}")
                 historyPrefs.edit().putStringSet("focused_days", completedDays).putStringSet("sessions", sessionRecords).apply()
                 val lastKey = streakPrefs.getString("last_day", "") ?: ""
                 if (lastKey != todayKey) {
