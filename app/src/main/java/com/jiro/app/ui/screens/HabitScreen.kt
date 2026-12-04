@@ -61,6 +61,7 @@ private val HabitText = Color(0xFFF1F5FF)
 private val HabitBorder = Color(0xFF294477)
 private val HabitPixel = FontFamily(Font(R.font.silkscreen_regular))
 private val HabitHeading = FontFamily(Font(R.font.space_grotesk, FontWeight.Bold))
+private val HabitProgressHeading = FontFamily(Font(R.font.space_grotesk, FontWeight.ExtraBold))
 private val FocusGreen = Color(0xFF24D477)
 private val FocusRed = Color(0xFFFF5364)
 
@@ -205,8 +206,8 @@ fun HabitScreen() {
                 }
                 Spacer(Modifier.height(25.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("See Your ", color = HabitText, fontFamily = HabitHeading, fontSize = 29.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp, maxLines = 1)
-                    Text("Progress", color = Color(0xFF9DBEFF), fontFamily = HabitHeading, fontSize = 29.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp, maxLines = 1)
+                    Text("See Your ", color = HabitText, fontFamily = HabitProgressHeading, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp, maxLines = 1)
+                    Text("Progress", color = Color(0xFF9DBEFF), fontFamily = HabitProgressHeading, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp, maxLines = 1)
                 }
                 Spacer(Modifier.height(3.dp))
                 Text("Track. Improve. Grow.", color = HabitMuted, fontSize = 15.sp)
