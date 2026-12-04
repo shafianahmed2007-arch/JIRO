@@ -85,14 +85,17 @@ fun HabitScreen() {
         }
     }
 
+    val firstFocusDate = remember(refresh) {
+        prefs.getString("first_focus_date", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    }
     var consistencyPeriod by remember { mutableStateOf("Week") }
     var insightPeriod by remember { mutableStateOf("Week") }
     var statsRange by remember { mutableStateOf("7D") }
     val today = LocalDate.now()
 
     val consistencyDates = when (consistencyPeriod) {
-        "Month" -> (0 until 30).map { today.minusDays((29 - it).toLong()) }
-        "Year" -> (0 until 365).map { today.minusDays((364 - it).toLong()) }
+        "Month" -> (1..today.lengthOfMonth()).map { today.withDayOfMonth(it) }
+        "Year" -> (1..today.lengthOfYear()).map { today.withDayOfYear(it) }
         else -> {
             val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
             (0..6).map { monday.plusDays(it.toLong()) }
@@ -255,7 +258,7 @@ fun HabitScreen() {
                         PeriodPicker(consistencyPeriod) { consistencyPeriod = it }
                     }
                     Spacer(Modifier.height(19.dp))
-                    ConsistencyDots(consistencyDates, focusedDays)
+                    ConsistencyDots(consistencyDates, focusedDays, firstFocusDate, today)
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         LegendDot(FocusGreen, "Focused")
@@ -345,14 +348,16 @@ private fun PeriodPicker(value: String, onChange: (String) -> Unit) {
 }
 
 @Composable
-private fun ConsistencyDots(dates: List<LocalDate>, focused: Set<LocalDate>) {
+private fun ConsistencyDots(dates: List<LocalDate>, focused: Set<LocalDate>, firstFocusDate: LocalDate?, today: LocalDate) {
     val columns = when (dates.size) { 7 -> 7; 30 -> 10; else -> 15 }
     val dotSize: Dp = when (dates.size) { 7 -> 17.dp; 30 -> 16.dp; else -> 8.dp }
     Column(verticalArrangement = Arrangement.spacedBy(if (dates.size == 365) 4.dp else 9.dp)) {
         dates.chunked(columns).forEach { rowDates ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
                 rowDates.forEach { date ->
+                    val trackingStarted = firstFocusDate != null && !date.isBefore(firstFocusDate) && !date.isAfter(today)
                     val color = when {
+                        !trackingStarted -> Color(0xFF1A2A4B)
                         date in focused -> FocusGreen
                         else -> FocusRed
                     }
