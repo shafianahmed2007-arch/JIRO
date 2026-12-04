@@ -70,6 +70,11 @@ fun HabitScreen() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("jiro_focus_history", Context.MODE_PRIVATE) }
     var refresh by remember { mutableIntStateOf(0) }
+    DisposableEffect(prefs) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> refresh++ }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     // Read fresh snapshots so this screen reflects completed Focus sessions when reopened.
     val focusedDays = remember(refresh) {
