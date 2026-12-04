@@ -113,6 +113,12 @@ fun FocusScreen() {
                 isBreak = false
                 val today = java.time.LocalDate.now()
                 val todayKey = today.toString()
+                val historyPrefs = context.getSharedPreferences("jiro_focus_history", android.content.Context.MODE_PRIVATE)
+                val completedDays = historyPrefs.getStringSet("focused_days", emptySet())?.toMutableSet() ?: mutableSetOf()
+                completedDays.add(todayKey)
+                val sessionRecords = historyPrefs.getStringSet("sessions", emptySet())?.toMutableSet() ?: mutableSetOf()
+                sessionRecords.add("$todayKey|$totalSeconds|${System.currentTimeMillis()}")
+                historyPrefs.edit().putStringSet("focused_days", completedDays).putStringSet("sessions", sessionRecords).apply()
                 val lastKey = streakPrefs.getString("last_day", "") ?: ""
                 if (lastKey != todayKey) {
                     val lastDay = runCatching { java.time.LocalDate.parse(lastKey) }.getOrNull()
@@ -152,8 +158,12 @@ fun FocusScreen() {
     fun startLockedFocus() {
         if (!accessibilityEnabled || running) return
         val durationSeconds = totalSeconds + if (pomodoro) 5 * 60 else 0
+        val todayKey = java.time.LocalDate.now().toString()
+        val historyPrefs = context.getSharedPreferences("jiro_focus_history", android.content.Context.MODE_PRIVATE)
+        historyPrefs.edit().putString("first_focus_date", historyPrefs.getString("first_focus_date", todayKey) ?: todayKey).apply()
         focusPrefs.edit()
             .putBoolean("active", true)
+            .putLong("session_started_at", System.currentTimeMillis())
             .putLong("end_at", System.currentTimeMillis() + durationSeconds * 1000L)
             .putInt("total_seconds", totalSeconds)
             .putInt("remaining_seconds", remaining)
