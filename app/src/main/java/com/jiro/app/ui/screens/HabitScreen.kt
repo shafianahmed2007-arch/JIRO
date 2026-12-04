@@ -60,6 +60,7 @@ private val HabitMuted = Color(0xFF9AADD0)
 private val HabitText = Color(0xFFF1F5FF)
 private val HabitBorder = Color(0xFF294477)
 private val HabitPixel = FontFamily(Font(R.font.silkscreen_regular))
+private val HabitHeading = FontFamily(Font(R.font.space_grotesk, FontWeight.Bold))
 private val FocusGreen = Color(0xFF24D477)
 private val FocusRed = Color(0xFFFF5364)
 
@@ -204,8 +205,8 @@ fun HabitScreen() {
                 }
                 Spacer(Modifier.height(25.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("See Your ", color = HabitText, fontSize = 29.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    Text("Progress", color = Color(0xFF9DBEFF), fontSize = 29.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text("See Your ", color = HabitText, fontFamily = HabitHeading, fontSize = 29.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp, maxLines = 1)
+                    Text("Progress", color = Color(0xFF9DBEFF), fontFamily = HabitHeading, fontSize = 29.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp, maxLines = 1)
                 }
                 Spacer(Modifier.height(3.dp))
                 Text("Track. Improve. Grow.", color = HabitMuted, fontSize = 15.sp)
@@ -217,7 +218,7 @@ fun HabitScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.QueryStats, null, tint = HabitBlue, modifier = Modifier.size(27.dp))
                         Spacer(Modifier.width(12.dp))
-                        Text("Focus Insights", color = HabitText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Focus Insights", color = HabitText, fontFamily = HabitHeading, fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
                         Spacer(Modifier.weight(1f))
                         PeriodPicker(insightPeriod) { insightPeriod = it }
                     }
@@ -258,7 +259,7 @@ fun HabitScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.CalendarMonth, null, tint = HabitBlue, modifier = Modifier.size(25.dp))
                         Spacer(Modifier.width(11.dp))
-                        Text("Consistency", color = HabitText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Consistency", color = HabitText, fontFamily = HabitHeading, fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
                         Spacer(Modifier.weight(1f))
                         PeriodPicker(consistencyPeriod) { consistencyPeriod = it }
                     }
@@ -279,7 +280,7 @@ fun HabitScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.TrendingUp, null, tint = HabitBlue, modifier = Modifier.size(26.dp))
                         Spacer(Modifier.width(11.dp))
-                        Text("Statistics", color = HabitText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Statistics", color = HabitText, fontFamily = HabitHeading, fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
                         Spacer(Modifier.weight(1f))
                         listOf("7D", "30D", "90D").forEach { option ->
                             val selected = statsRange == option
@@ -305,7 +306,7 @@ fun HabitScreen() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.TrendingUp, null, tint = HabitBlue, modifier = Modifier.size(25.dp))
                     Spacer(Modifier.width(11.dp))
-                    Text("Performance Metrics", color = HabitText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Performance Metrics", color = HabitText, fontFamily = HabitHeading, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
                 }
                 Spacer(Modifier.height(13.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
