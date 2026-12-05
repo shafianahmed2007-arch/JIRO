@@ -125,7 +125,8 @@ fun JIRONavigation() {
         }
     ) { padding ->
         NavHost(navController = nav, startDestination = "focus", modifier = Modifier.padding(padding)) {
-            composable("focus") { FocusScreen() }
+            composable("focus") { FocusScreen(onInsightClick = { nav.navigate("insight") }) }
+            composable("insight") { InsightScreen(onBack = { nav.popBackStack() }) }
             composable("habit") { HabitScreen() }
             composable("schedule") { ScheduleScreen() }
         }
