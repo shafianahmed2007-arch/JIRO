@@ -62,7 +62,7 @@ private val FocusMuted = Color(0xFF9AAED0)
 private val FocusPixel = FontFamily(Font(R.font.silkscreen_regular))
 
 @Composable
-fun FocusScreen() {
+fun FocusScreen(onInsightClick: () -> Unit = {}) {
     var pomodoro by remember { mutableStateOf(true) }
     var customHours by remember { mutableIntStateOf(0) }
     var customMinutes by remember { mutableIntStateOf(39) }
@@ -238,8 +238,17 @@ fun FocusScreen() {
             Row(Modifier.fillMaxWidth().height(42.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("JIRO", color = FocusText, fontFamily = FocusPixel, fontSize = 23.sp, letterSpacing = 3.5.sp)
                 Spacer(Modifier.weight(1f))
-                Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF101D42)).border(1.dp, Color(0xFF3458B8), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = FocusText, modifier = Modifier.size(18.dp))
+                Row(
+                    Modifier.clip(RoundedCornerShape(22.dp))
+                        .background(Brush.horizontalGradient(listOf(Color(0xFF172943), Color(0xFF101A2D), Color(0xFF243A60))))
+                        .border(1.dp, Color(0xFF6487C7).copy(alpha = .48f), RoundedCornerShape(22.dp))
+                        .clickable(onClick = onInsightClick)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("✦", color = Color(0xFF9FC5FF), fontSize = 17.sp)
+                    Spacer(Modifier.width(7.dp))
+                    Text("JIRO INSIGHT", color = FocusText, fontFamily = FocusPixel, fontSize = 9.sp, letterSpacing = .4.sp)
                 }
             }
 
