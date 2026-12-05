@@ -10,7 +10,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -149,8 +150,8 @@ fun ScheduleScreen() {
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(Color(0x66101F3B)).border(1.dp,Color(0xFF29436E).copy(alpha=.55f),RoundedCornerShape(17.dp)).padding(vertical=18.dp),contentAlignment=Alignment.Center) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally) { Icon(Icons.Rounded.Schedule,null,tint=SBright,modifier=Modifier.size(24.dp)); Spacer(Modifier.height(6.dp)); Text("No schedules for this date",color=SText,fontSize=12.sp); Text("Create a schedule to reserve this time",color=SMuted,fontSize=10.sp) }
                 }
-            } else LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(bottom=12.dp)) {
-                items(dayPlans,key={it.id}) { plan ->
+            } else Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                dayPlans.forEach { plan ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color(0xCC0D1C37)).border(1.dp,Color(0xFF2C4D83).copy(alpha=.58f),RoundedCornerShape(15.dp)).padding(horizontal=11.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
                         Box(Modifier.width(3.dp).height(40.dp).clip(CircleShape).background(if(plan.enabled) Color(0xFF2865FF) else SMuted.copy(alpha=.4f)))
                         Spacer(Modifier.width(10.dp))
