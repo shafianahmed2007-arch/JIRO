@@ -152,10 +152,10 @@ fun ScheduleScreen() {
             } else LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(bottom=12.dp)) {
                 items(dayPlans,key={it.id}) { plan ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color(0xCC0D1C37)).border(1.dp,Color(0xFF2C4D83).copy(alpha=.58f),RoundedCornerShape(15.dp)).padding(horizontal=11.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Box(Modifier.width(3.dp).height(40.dp).clip(CircleShape).background(if(plan.enabled) ScheduleBlue else SMuted.copy(alpha=.4f)))
+                        Box(Modifier.width(3.dp).height(40.dp).clip(CircleShape).background(if(plan.enabled) Color(0xFF2865FF) else SMuted.copy(alpha=.4f)))
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) { Text(plan.title,color=SText,fontSize=12.sp,fontWeight=FontWeight.SemiBold); Text(plan.start+" — "+plan.end,color=SBright,fontSize=11.sp) }
-                        Switch(checked=plan.enabled,onCheckedChange={v->val i=plans.indexOfFirst{it.id==plan.id};if(i>=0){plans[i]=plans[i].copy(enabled=v);savePlans()}},modifier=Modifier.height(28.dp),colors=SwitchDefaults.colors(checkedThumbColor=Color.White,checkedTrackColor=ScheduleBlue,uncheckedThumbColor=SMuted,uncheckedTrackColor=Color(0xFF26364F)))
+                        Switch(checked=plan.enabled,onCheckedChange={v->val i=plans.indexOfFirst{it.id==plan.id};if(i>=0){plans[i]=plans[i].copy(enabled=v);savePlans()}},modifier=Modifier.height(28.dp),colors=SwitchDefaults.colors(checkedThumbColor=Color.White,checkedTrackColor=Color(0xFF2865FF),uncheckedThumbColor=SMuted,uncheckedTrackColor=Color(0xFF26364F)))
                         IconButton(onClick={plans.removeAll{it.id==plan.id};savePlans()}) { Icon(Icons.Rounded.DeleteOutline,null,tint=SMuted,modifier=Modifier.size(19.dp)) }
                     }
                 }
