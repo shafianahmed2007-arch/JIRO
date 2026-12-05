@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -102,7 +103,7 @@ fun JIRONavigation() {
                                 label = "navScale$index"
                             )
                             Box(
-                                Modifier.weight(1f).fillMaxHeight().clickable {
+                                Modifier.weight(1f).fillMaxHeight().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                                     nav.navigate(item.route) {
                                         popUpTo(nav.graph.startDestinationId) { saveState = true }
                                         launchSingleTop = true
