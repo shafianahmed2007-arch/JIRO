@@ -51,8 +51,17 @@ private val BrightBlue = Color(0xFF8DB2FF)
 private val Line = Color(0xFF27334B)
 
 @Composable
-fun WelcomeScreen(onContinue: () -> Unit = {}) {
+fun WelcomeScreen(
+    onSubmit: (isSignUp: Boolean, fullName: String, email: String, password: String, confirmPassword: String) -> Unit,
+    onForgotPassword: (String) -> Unit,
+    onSocialSignIn: (String) -> Unit,
+    loading: Boolean = false
+) {
     var signUp by remember { mutableStateOf(false) }
+    var fullName by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
     AuthBackdrop {
         Column(
             modifier = Modifier
@@ -114,18 +123,18 @@ fun WelcomeScreen(onContinue: () -> Unit = {}) {
             Spacer(Modifier.height(22.dp))
 
             if (signUp) {
-                AuthInput("Full Name", Icons.Outlined.PersonOutline)
+                AuthInput("Full Name", Icons.Outlined.PersonOutline, value = fullName, onValueChange = { fullName = it })
                 Spacer(Modifier.height(10.dp))
             }
-            AuthInput("Email address", Icons.Outlined.Email)
+            AuthInput("Email address", Icons.Outlined.Email, value = email, onValueChange = { email = it })
             Spacer(Modifier.height(14.dp))
-            AuthInput(if (signUp) "Create Password" else "Password", Icons.Outlined.Lock, password = true)
+            AuthInput(if (signUp) "Create Password" else "Password", Icons.Outlined.Lock, password = true, value = password, onValueChange = { password = it })
             if (signUp) {
                 Spacer(Modifier.height(14.dp))
-                AuthInput("Confirm Password", Icons.Outlined.Lock, password = true)
+                AuthInput("Confirm Password", Icons.Outlined.Lock, password = true, value = confirmPassword, onValueChange = { confirmPassword = it })
             } else {
                 Box(Modifier.fillMaxWidth().padding(top = 13.dp), contentAlignment = Alignment.CenterEnd) {
-                    Text("Forgot password?", color = Muted, fontSize = 12.sp)
+                    Text("Forgot password?", color = Muted, fontSize = 12.sp, modifier = Modifier.clickable { onForgotPassword(email) })
                 }
             }
 
@@ -137,12 +146,12 @@ fun WelcomeScreen(onContinue: () -> Unit = {}) {
                     .shadow(14.dp, RoundedCornerShape(32.dp), ambientColor = Blue.copy(alpha = .25f))
                     .clip(RoundedCornerShape(32.dp))
                     .background(Brush.horizontalGradient(listOf(Color(0xFF8FB6FF), Color(0xFF496FD4), Color(0xFF15264D))))
-                    .clickable { onContinue() },
+                    .clickable(enabled = !loading) { onSubmit(signUp, fullName, email, password, confirmPassword) },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    if (signUp) "Sign Up" else "Log In",
+                    if (loading) "Please wait..." else if (signUp) "Sign Up" else "Log In",
                     color = Color.White,
                     fontFamily = PixelFont,
                     fontSize = 14.sp,
@@ -160,8 +169,8 @@ fun WelcomeScreen(onContinue: () -> Unit = {}) {
             }
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                SocialCircle("f", Color(0xFFF4F6FC))
-                SocialCircle("G", Color(0xFF4285F4), google = true)
+                SocialCircle("f", Color(0xFFF4F6FC), onClick = { onSocialSignIn("Facebook") })
+                SocialCircle("G", Color(0xFF4285F4), google = true, onClick = { onSocialSignIn("Google") })
             }
             Spacer(Modifier.height(34.dp))
             Row(
@@ -234,9 +243,10 @@ private fun AuthBackdrop(content: @Composable BoxScope.() -> Unit) {
 private fun AuthInput(
     hint: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    password: Boolean = false
+    password: Boolean = false,
+    value: String,
+    onValueChange: (String) -> Unit
 ) {
-    var value by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
@@ -252,7 +262,7 @@ private fun AuthInput(
         Spacer(Modifier.width(25.dp))
         BasicTextField(
             value = value,
-            onValueChange = { value = it },
+            onValueChange = onValueChange,
             modifier = Modifier.weight(1f),
             singleLine = true,
             textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
@@ -276,13 +286,14 @@ private fun AuthInput(
 }
 
 @Composable
-private fun SocialCircle(label: String, tint: Color, google: Boolean = false) {
+private fun SocialCircle(label: String, tint: Color, google: Boolean = false, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(58.dp)
             .clip(CircleShape)
             .background(Color(0xFF0D1424).copy(alpha = .9f))
-            .border(1.dp, Color(0xFF34415A).copy(alpha = .7f), CircleShape),
+            .border(1.dp, Color(0xFF34415A).copy(alpha = .7f), CircleShape)
+            .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
         if (google) {
