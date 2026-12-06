@@ -9,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
@@ -83,8 +82,9 @@ fun ScheduleScreen() {
     val activeCount = plans.count { it.enabled }
     val monthPlans = plans.filter { runCatching { YearMonth.from(LocalDate.parse(it.date)) == month }.getOrDefault(false) }
     val dayPlans = plans.filter { it.date == selectedDate.toString() }.sortedBy { it.start }
+    val activePlans = plans.filter { it.enabled }.sortedWith(compareBy<FocusPlan> { it.date }.thenBy { it.start })
     val motion = rememberInfiniteTransition(label = "scheduleAmbient")
-    val drift by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(17000, easing = LinearEasing), RepeatMode.Reverse), label = "drift")
+    val drift by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(6500, easing = LinearEasing), RepeatMode.Reverse), label = "drift")
 
     Box(Modifier.fillMaxSize().background(SBg)) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF071733), SBg, Color(0xFF030B1D)))))
@@ -115,7 +115,39 @@ fun ScheduleScreen() {
                 Text("YOUR SCHEDULES",fontFamily=SPixel,color=SText,fontSize=10.sp)
                 Row(verticalAlignment=Alignment.CenterVertically) { Box(Modifier.size(7.dp).background(Color(0xFF18D58A),CircleShape)); Spacer(Modifier.width(7.dp)); Text(activeCount.toString()+" Active",color=SMuted,fontSize=12.sp) }
             }
-            Spacer(Modifier.height(11.dp))
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("ACTIVE SCHEDULES", fontFamily = SPixel, color = SText, fontSize = 9.sp)
+                Text(activePlans.size.toString() + " ACTIVE", color = Color(0xFF18D58A), fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.height(8.dp))
+            if (activePlans.isEmpty()) {
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color(0x66101F3B)).border(1.dp, Color(0xFF29436E).copy(alpha = .55f), RoundedCornerShape(15.dp)).padding(vertical = 15.dp), contentAlignment = Alignment.Center) {
+                    Text("No active schedules yet", color = SMuted, fontSize = 11.sp)
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    activePlans.forEach { plan ->
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color(0xCC0D1C37)).border(1.dp, Color(0xFF2C4D83).copy(alpha = .58f), RoundedCornerShape(15.dp)).padding(horizontal = 11.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.width(3.dp).height(42.dp).clip(CircleShape).background(Color(0xFF2865FF)))
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(plan.title, color = SText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Spacer(Modifier.height(3.dp))
+                                Text(LocalDate.parse(plan.date).format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)) + "  •  " + plan.start + " – " + plan.end, color = SBright, fontSize = 10.sp)
+                            }
+                            Switch(checked = true, onCheckedChange = { enabled ->
+                                val index = plans.indexOfFirst { it.id == plan.id }
+                                if (index >= 0) { plans[index] = plans[index].copy(enabled = enabled); savePlans() }
+                            }, modifier = Modifier.height(28.dp), colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Color(0xFF2865FF), uncheckedThumbColor = SMuted, uncheckedTrackColor = Color(0xFF26364F)))
+                            IconButton(onClick = { plans.removeAll { it.id == plan.id }; savePlans() }) {
+                                Icon(Icons.Rounded.DeleteOutline, null, tint = SMuted, modifier = Modifier.size(19.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(21.dp)).background(Brush.verticalGradient(listOf(Color(0xE610203F),Color(0xD908142B)))).border(1.dp,Color(0xFF28477D).copy(alpha=.65f),RoundedCornerShape(21.dp)).padding(13.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
                     IconButton(onClick={month=month.minusMonths(1)}) { Icon(Icons.Rounded.ChevronLeft,null,tint=SBright) }
