@@ -151,7 +151,7 @@ fun WelcomeScreen(
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    if (loading) "Please wait..." else if (signUp) "Sign Up" else "Log In",
+                    if (signUp) "Sign Up" else "Log In",
                     color = Color.White,
                     fontFamily = PixelFont,
                     fontSize = 14.sp,
