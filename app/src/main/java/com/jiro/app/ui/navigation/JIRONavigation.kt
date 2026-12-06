@@ -21,6 +21,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
+import kotlinx.coroutines.launch
+import com.jiro.app.data.auth.SupabaseAuthRepository
+import com.jiro.app.data.auth.SignUpResult
 import androidx.navigation.compose.*
 import com.jiro.app.ui.screens.*
 import com.jiro.app.ui.theme.NavyBackground
@@ -34,12 +39,81 @@ private data class NavItem(val route: String, val label: String, val icon: Image
 @Composable
 fun JIRONavigation() {
     val nav = rememberNavController()
+    val context = LocalContext.current
+    val authRepository = remember { SupabaseAuthRepository(context.applicationContext) }
+    val scope = rememberCoroutineScope()
     var authenticated by remember { mutableStateOf(false) }
     var showGetStarted by remember { mutableStateOf(false) }
+    var restoringSession by remember { mutableStateOf(true) }
+    var authLoading by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        authenticated = authRepository.restoreSession()
+        restoringSession = false
+    }
 
     if (!authenticated) {
-        if (showGetStarted) GetStartedScreen(onGetStarted = { authenticated = true })
-        else WelcomeScreen(onContinue = { showGetStarted = true })
+        when {
+            restoringSession -> Box(Modifier.fillMaxSize().background(NavyBackground))
+            showGetStarted -> GetStartedScreen(onGetStarted = { authenticated = true })
+            else -> WelcomeScreen(
+                loading = authLoading,
+                onSubmit = { isSignUp, fullName, email, password, confirmPassword ->
+                    val cleanEmail = email.trim()
+                    when {
+                        cleanEmail.isBlank() || !android.util.Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches() ->
+                            Toast.makeText(context, "Enter a valid email address.", Toast.LENGTH_SHORT).show()
+                        password.length < 6 ->
+                            Toast.makeText(context, "Password must be at least 6 characters.", Toast.LENGTH_SHORT).show()
+                        isSignUp && fullName.isBlank() ->
+                            Toast.makeText(context, "Enter your full name.", Toast.LENGTH_SHORT).show()
+                        isSignUp && password != confirmPassword ->
+                            Toast.makeText(context, "Passwords do not match.", Toast.LENGTH_SHORT).show()
+                        else -> scope.launch {
+                            authLoading = true
+                            try {
+                                if (isSignUp) {
+                                    when (authRepository.signUp(fullName, cleanEmail, password)) {
+                                        SignUpResult.SignedIn -> {
+                                            Toast.makeText(context, "Account created successfully.", Toast.LENGTH_LONG).show()
+                                            showGetStarted = true
+                                        }
+                                        SignUpResult.EmailConfirmationRequired ->
+                                            Toast.makeText(context, "Account created. Check your email to confirm, then log in.", Toast.LENGTH_LONG).show()
+                                    }
+                                } else {
+                                    authRepository.signIn(cleanEmail, password)
+                                    Toast.makeText(context, "Login successful.", Toast.LENGTH_SHORT).show()
+                                    showGetStarted = true
+                                }
+                            } catch (error: Exception) {
+                                Toast.makeText(context, error.message ?: "Authentication failed. Try again.", Toast.LENGTH_LONG).show()
+                            } finally {
+                                authLoading = false
+                            }
+                        }
+                    }
+                },
+                onForgotPassword = { email ->
+                    val cleanEmail = email.trim()
+                    if (!android.util.Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+                        Toast.makeText(context, "Enter your email address first.", Toast.LENGTH_SHORT).show()
+                    } else {
+                        scope.launch {
+                            try {
+                                authRepository.sendPasswordReset(cleanEmail)
+                                Toast.makeText(context, "Password reset email sent. Check your inbox.", Toast.LENGTH_LONG).show()
+                            } catch (error: Exception) {
+                                Toast.makeText(context, error.message ?: "Could not send reset email.", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                },
+                onSocialSignIn = { provider ->
+                    Toast.makeText(context, "$provider sign-in needs provider setup first.", Toast.LENGTH_LONG).show()
+                }
+            )
+        }
         return
     }
 
