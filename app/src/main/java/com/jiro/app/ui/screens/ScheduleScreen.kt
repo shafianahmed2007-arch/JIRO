@@ -166,7 +166,7 @@ fun ScheduleScreen() {
                         val marked=day!=null && monthPlans.any{it.date==day.toString()}
                         val chosen=day==selectedDate
                         val today=day==LocalDate.now()
-                        Box(Modifier.weight(1f).height(39.dp).padding(2.dp).clip(RoundedCornerShape(11.dp)).background(if(chosen) Brush.verticalGradient(listOf(Color(0xFF347EFF),Color(0xFF1746B5))) else Brush.verticalGradient(listOf(Color.Transparent,Color.Transparent))).border(if(today&&!chosen) 1.dp else 0.dp,if(today) SBright.copy(alpha=.7f) else Color.Transparent,RoundedCornerShape(11.dp)).clickable(enabled=valid){selectedDate=day!!},contentAlignment=Alignment.Center) {
+                        Box(Modifier.weight(1f).height(35.dp).padding(2.dp).clip(RoundedCornerShape(11.dp)).background(if(chosen) Brush.verticalGradient(listOf(Color(0xFF347EFF),Color(0xFF1746B5))) else Brush.verticalGradient(listOf(Color.Transparent,Color.Transparent))).border(if(today&&!chosen) 1.dp else 0.dp,if(today) SBright.copy(alpha=.7f) else Color.Transparent,RoundedCornerShape(11.dp)).clickable(enabled=valid){selectedDate=day!!},contentAlignment=Alignment.Center) {
                             if(valid) Column(horizontalAlignment=Alignment.CenterHorizontally) { Text(number.toString(),color=if(chosen) Color.White else SText,fontSize=12.sp,fontWeight=if(chosen) FontWeight.Bold else FontWeight.Normal); Spacer(Modifier.height(2.dp)); Box(Modifier.size(4.dp).background(if(marked) Color(0xFF55B5FF) else Color.Transparent,CircleShape)) }
                         }
                     }
