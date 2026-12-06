@@ -101,7 +101,7 @@ fun ScheduleScreen() {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF0A1732)).border(1.dp,Color(0xFF2865FF).copy(alpha=.8f),CircleShape),contentAlignment=Alignment.Center) { Icon(Icons.Rounded.CalendarMonth,null,tint=SBright,modifier=Modifier.size(20.dp)) }
             }
             Spacer(Modifier.height(27.dp))
-            Text("Scheduling",color=SText,fontSize=29.sp,fontWeight=FontWeight.SemiBold)
+            Text("Scheduling",color=SText,fontFamily=FontFamily.SansSerif,fontSize=29.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=(-1.1).sp)
             Text("Plan your focus time.",color=Color(0xFF8499CE),fontSize=14.sp)
             Spacer(Modifier.height(22.dp))
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(19.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF123A83),Color(0xFF0B1935),Color(0xFF101E3D)))).border(1.dp,Color(0xFF2865FF).copy(alpha=.78f),RoundedCornerShape(19.dp)).clickable { title="";error="";showCreate=true }.padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
