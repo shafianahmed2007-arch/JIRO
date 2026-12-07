@@ -10,6 +10,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ArrowForward
@@ -22,6 +24,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -36,6 +40,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Font
 import com.jiro.app.R
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -123,15 +129,15 @@ fun WelcomeScreen(
             Spacer(Modifier.height(22.dp))
 
             if (signUp) {
-                AuthInput("Full Name", Icons.Outlined.PersonOutline, value = fullName, onValueChange = { fullName = it })
+                AuthInput("Full Name", Icons.Outlined.PersonOutline, value = fullName, onValueChange = { fullName = it }, keyboardType = KeyboardType.Text, imeAction = ImeAction.Next)
                 Spacer(Modifier.height(10.dp))
             }
-            AuthInput("Email address", Icons.Outlined.Email, value = email, onValueChange = { email = it })
+            AuthInput("Email address", Icons.Outlined.Email, value = email, onValueChange = { email = it }, keyboardType = KeyboardType.Email, imeAction = ImeAction.Next)
             Spacer(Modifier.height(14.dp))
-            AuthInput(if (signUp) "Create Password" else "Password", Icons.Outlined.Lock, password = true, value = password, onValueChange = { password = it })
+            AuthInput(if (signUp) "Create Password" else "Password", Icons.Outlined.Lock, password = true, value = password, onValueChange = { password = it }, keyboardType = KeyboardType.Password, imeAction = if (signUp) ImeAction.Next else ImeAction.Done)
             if (signUp) {
                 Spacer(Modifier.height(14.dp))
-                AuthInput("Confirm Password", Icons.Outlined.Lock, password = true, value = confirmPassword, onValueChange = { confirmPassword = it })
+                AuthInput("Confirm Password", Icons.Outlined.Lock, password = true, value = confirmPassword, onValueChange = { confirmPassword = it }, keyboardType = KeyboardType.Password, imeAction = ImeAction.Done)
             } else {
                 Box(Modifier.fillMaxWidth().padding(top = 13.dp), contentAlignment = Alignment.CenterEnd) {
                     Text("Forgot password?", color = Muted, fontSize = 12.sp, modifier = Modifier.clickable { onForgotPassword(email) })
@@ -245,8 +251,11 @@ private fun AuthInput(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     password: Boolean = false,
     value: String,
-    onValueChange: (String) -> Unit
+    onValueChange: (String) -> Unit,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    imeAction: ImeAction = ImeAction.Next
 ) {
+    val focusManager = LocalFocusManager.current
     var visible by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
@@ -265,6 +274,11 @@ private fun AuthInput(
             onValueChange = onValueChange,
             modifier = Modifier.weight(1f),
             singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+            keyboardActions = KeyboardActions(
+                onNext = { focusManager.moveFocus(FocusDirection.Down) },
+                onDone = { focusManager.clearFocus() }
+            ),
             textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
             visualTransformation = if (password && !visible) PasswordVisualTransformation() else VisualTransformation.None,
             decorationBox = { inner ->
