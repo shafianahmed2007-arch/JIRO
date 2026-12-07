@@ -79,7 +79,7 @@ fun JIRONavigation() {
                                             showGetStarted = true
                                         }
                                         SignUpResult.EmailConfirmationRequired ->
-                                            Toast.makeText(context, "Account created. Check your email to confirm, then log in.", Toast.LENGTH_LONG).show()
+                                            Toast.makeText(context, "Account created, but no session was returned. Please log in.", Toast.LENGTH_LONG).show()
                                     }
                                 } else {
                                     authRepository.signIn(cleanEmail, password)
