@@ -24,7 +24,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Print debug signing SHA-1\n        run: gradle signingReport\n\n      - name: Build Debug APK
+      - name: Print debug signing SHA-1
+        run: gradle signingReport
+
+      - name: Build Debug APK
         run: gradle assembleDebug
 
       - name: Upload APK
