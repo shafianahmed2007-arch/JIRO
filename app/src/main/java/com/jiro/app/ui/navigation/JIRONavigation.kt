@@ -26,6 +26,7 @@ import android.widget.Toast
 import kotlinx.coroutines.launch
 import com.jiro.app.data.auth.SupabaseAuthRepository
 import com.jiro.app.data.auth.SignUpResult
+import com.jiro.app.data.repository.JiroCloudDataRepository
 import androidx.navigation.compose.*
 import com.jiro.app.ui.screens.*
 import com.jiro.app.ui.theme.NavyBackground
@@ -41,6 +42,7 @@ fun JIRONavigation() {
     val nav = rememberNavController()
     val context = LocalContext.current
     val authRepository = remember { SupabaseAuthRepository(context.applicationContext) }
+    val cloudRepository = remember { JiroCloudDataRepository(context.applicationContext) }
     val scope = rememberCoroutineScope()
     var authenticated by remember { mutableStateOf(false) }
     var showGetStarted by remember { mutableStateOf(false) }
@@ -52,7 +54,7 @@ fun JIRONavigation() {
         restoringSession = false
     }
 
-    if (!authenticated) {
+    DisposableEffect(authenticated) {\n        if (!authenticated) return@DisposableEffect onDispose { }\n        val history = context.getSharedPreferences("jiro_focus_history", android.content.Context.MODE_PRIVATE)\n        val streak = context.getSharedPreferences("jiro_focus_streak", android.content.Context.MODE_PRIVATE)\n        val schedules = context.getSharedPreferences("jiro_schedules", android.content.Context.MODE_PRIVATE)\n        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->\n            scope.launch { runCatching { cloudRepository.syncLocalChanges() } }\n        }\n        history.registerOnSharedPreferenceChangeListener(listener)\n        streak.registerOnSharedPreferenceChangeListener(listener)\n        schedules.registerOnSharedPreferenceChangeListener(listener)\n        onDispose {\n            history.unregisterOnSharedPreferenceChangeListener(listener)\n            streak.unregisterOnSharedPreferenceChangeListener(listener)\n            schedules.unregisterOnSharedPreferenceChangeListener(listener)\n        }\n    }\n\n    if (!authenticated) {
         when {
             restoringSession -> Box(Modifier.fillMaxSize().background(NavyBackground))
             showGetStarted -> GetStartedScreen(onGetStarted = { authenticated = true })
