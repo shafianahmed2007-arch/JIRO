@@ -140,6 +140,17 @@ class JiroCloudDataRepository(context: Context) {
         request("schedule_plans", "POST", rows, "user_id,local_plan_id")
     }
 
+    private fun pruneDeletedSchedules() {
+        val local = JSONArray(schedulePrefs.getString("plans", "[]") ?: "[]")
+        val localIds = (0 until local.length()).map { local.getJSONObject(it).optLong("id") }.toSet()
+        val remote = JSONArray(request("schedule_plans?select=local_plan_id", "GET"))
+        val staleIds = (0 until remote.length()).map { remote.getJSONObject(it).optLong("local_plan_id") }
+            .filterNot { it in localIds }
+        if (staleIds.isEmpty()) return
+        val filter = staleIds.joinToString(",")
+        request("schedule_plans?local_plan_id=not.in.($filter)", "DELETE")
+    }
+
     private fun pullFocus() {
         val response = request("focus_sessions?select=legacy_key", "GET")
         val rows = JSONArray(response)
