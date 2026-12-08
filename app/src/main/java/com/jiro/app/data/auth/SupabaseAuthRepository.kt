@@ -45,6 +45,17 @@ class SupabaseAuthRepository(context: Context) {
             }
         }
 
+    suspend fun signInWithGoogleIdToken(idToken: String, rawNonce: String) = withContext(Dispatchers.IO) {
+        val response = post(
+            "token?grant_type=id_token",
+            JSONObject()
+                .put("provider", "google")
+                .put("id_token", idToken)
+                .put("nonce", rawNonce)
+        )
+        saveSession(response)
+    }
+
     suspend fun signIn(email: String, password: String) = withContext(Dispatchers.IO) {
         val response = post("token?grant_type=password", JSONObject()
             .put("email", email.trim())
