@@ -22,6 +22,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.credentials.CredentialManager
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.CustomCredential
+import androidx.credentials.exceptions.NoCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import java.security.MessageDigest
+import java.util.UUID
 import android.widget.Toast
 import kotlinx.coroutines.launch
 import com.jiro.app.data.auth.SupabaseAuthRepository
@@ -44,6 +52,7 @@ fun JIRONavigation() {
     val authRepository = remember { SupabaseAuthRepository(context.applicationContext) }
     val cloudRepository = remember { JiroCloudDataRepository(context.applicationContext) }
     val scope = rememberCoroutineScope()
+    val googleWebClientId = "YOUR_GOOGLE_WEB_CLIENT_ID.apps.googleusercontent.com"
     var authenticated by remember { mutableStateOf(false) }
     var showGetStarted by remember { mutableStateOf(false) }
     var restoringSession by remember { mutableStateOf(true) }
@@ -112,7 +121,53 @@ fun JIRONavigation() {
                     }
                 },
                 onSocialSignIn = { provider ->
-                    Toast.makeText(context, "$provider sign-in needs provider setup first.", Toast.LENGTH_LONG).show()
+                    if (provider.equals("Google", ignoreCase = true)) {
+                        scope.launch {
+                            authLoading = true
+                            try {
+                                check(!googleWebClientId.startsWith("YOUR_")) {
+                                    "Google OAuth is not configured yet. Add the Web Client ID in JIRONavigation.kt."
+                                }
+                                val rawNonce = UUID.randomUUID().toString()
+                                val hashedNonce = MessageDigest.getInstance("SHA-256")
+                                    .digest(rawNonce.toByteArray(Charsets.UTF_8))
+                                    .joinToString("") { "%02x".format(it) }
+                                val credentialManager = CredentialManager.create(context)
+                                suspend fun getGoogleCredential(authorizedOnly: Boolean): GoogleIdTokenCredential {
+                                    val option = GetGoogleIdOption.Builder()
+                                        .setFilterByAuthorizedAccounts(authorizedOnly)
+                                        .setServerClientId(googleWebClientId)
+                                        .setNonce(hashedNonce)
+                                        .build()
+                                    val request = GetCredentialRequest.Builder()
+                                        .addCredentialOption(option)
+                                        .build()
+                                    val result = credentialManager.getCredential(context, request)
+                                    val credential = result.credential
+                                    check(credential is CustomCredential &&
+                                        credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                                        "Google did not return a valid sign-in credential."
+                                    }
+                                    return GoogleIdTokenCredential.createFrom(credential.data)
+                                }
+                                val googleCredential = try {
+                                    getGoogleCredential(true)
+                                } catch (_: NoCredentialException) {
+                                    getGoogleCredential(false)
+                                }
+                                authRepository.signInWithGoogleIdToken(googleCredential.idToken, rawNonce)
+                                Toast.makeText(context, "Google login successful.", Toast.LENGTH_SHORT).show()
+                                runCatching { cloudRepository.migrateAndPull() }
+                                showGetStarted = true
+                            } catch (error: Exception) {
+                                Toast.makeText(context, error.message ?: "Google sign-in failed.", Toast.LENGTH_LONG).show()
+                            } finally {
+                                authLoading = false
+                            }
+                        }
+                    } else {
+                        Toast.makeText(context, "$provider sign-in is not configured yet.", Toast.LENGTH_LONG).show()
+                    }
                 }
             )
         }
