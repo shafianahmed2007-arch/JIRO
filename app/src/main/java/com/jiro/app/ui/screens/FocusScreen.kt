@@ -248,7 +248,7 @@ fun FocusScreen(onInsightClick: () -> Unit = {}) {
                 ) {
                     Text("✦", color = Color(0xFF9FC5FF), fontSize = 17.sp)
                     Spacer(Modifier.width(7.dp))
-                    Text("JIRO INSIGHT", color = FocusText, fontFamily = FocusPixel, fontSize = 9.sp, letterSpacing = .4.sp)
+                    Text("INSIGHTS & FAQS", color = FocusText, fontFamily = FocusPixel, fontSize = 8.sp, letterSpacing = .2.sp)
                 }
             }
 
