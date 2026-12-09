@@ -63,7 +63,25 @@ fun JIRONavigation() {
         restoringSession = false
     }
 
-    DisposableEffect(authenticated) {\n        if (!authenticated) return@DisposableEffect onDispose { }\n        val history = context.getSharedPreferences("jiro_focus_history", android.content.Context.MODE_PRIVATE)\n        val streak = context.getSharedPreferences("jiro_focus_streak", android.content.Context.MODE_PRIVATE)\n        val schedules = context.getSharedPreferences("jiro_schedules", android.content.Context.MODE_PRIVATE)\n        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->\n            scope.launch { runCatching { cloudRepository.syncLocalChanges() } }\n        }\n        history.registerOnSharedPreferenceChangeListener(listener)\n        streak.registerOnSharedPreferenceChangeListener(listener)\n        schedules.registerOnSharedPreferenceChangeListener(listener)\n        onDispose {\n            history.unregisterOnSharedPreferenceChangeListener(listener)\n            streak.unregisterOnSharedPreferenceChangeListener(listener)\n            schedules.unregisterOnSharedPreferenceChangeListener(listener)\n        }\n    }\n\n    if (!authenticated) {
+    DisposableEffect(authenticated) {
+        if (!authenticated) return@DisposableEffect onDispose { }
+        val history = context.getSharedPreferences("jiro_focus_history", android.content.Context.MODE_PRIVATE)
+        val streak = context.getSharedPreferences("jiro_focus_streak", android.content.Context.MODE_PRIVATE)
+        val schedules = context.getSharedPreferences("jiro_schedules", android.content.Context.MODE_PRIVATE)
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            scope.launch { runCatching { cloudRepository.syncLocalChanges() } }
+        }
+        history.registerOnSharedPreferenceChangeListener(listener)
+        streak.registerOnSharedPreferenceChangeListener(listener)
+        schedules.registerOnSharedPreferenceChangeListener(listener)
+        onDispose {
+            history.unregisterOnSharedPreferenceChangeListener(listener)
+            streak.unregisterOnSharedPreferenceChangeListener(listener)
+            schedules.unregisterOnSharedPreferenceChangeListener(listener)
+        }
+    }
+
+    if (!authenticated) {
         when {
             restoringSession -> Box(Modifier.fillMaxSize().background(NavyBackground))
             showGetStarted -> GetStartedScreen(onGetStarted = { authenticated = true })
@@ -171,8 +189,7 @@ fun JIRONavigation() {
                 }
             )
         }
-        return
-    }
+    } else {
 
     val items = listOf(
         NavItem("focus", "Focus", Icons.Outlined.Home),
@@ -262,5 +279,6 @@ fun JIRONavigation() {
             composable("habit") { HabitScreen() }
             composable("schedule") { ScheduleScreen() }
         }
+    }
     }
 }
