@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -40,6 +42,16 @@ fun InsightScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val messages = remember { mutableStateListOf<InsightMessage>() }
     var input by remember { mutableStateOf("") }
+    val faqQuestions = listOf(
+        "What is Jiro?",
+        "Who founded Jiro?",
+        "What is Jiro's parent company?",
+        "Why was Jiro created?",
+        "How is Jiro different from other focus apps?",
+        "Does Jiro use AI?",
+        "How secure is Jiro?",
+        "What statistics can users see in Jiro?"
+    )
     val suggestions = listOf("How much did I focus this week?", "When am I most productive?", "How is my consistency?")
 
     fun answerFor(question: String): String {
@@ -56,6 +68,22 @@ fun InsightScreen(onBack: () -> Unit) {
         val q = question.lowercase(Locale.ROOT)
 
         return when {
+            q.contains("what is jiro") ->
+                "Jiro is a minimalist focus platform designed to help people stay focused, avoid unnecessary distractions, and understand their productivity through useful personal data and insights."
+            q.contains("who founded jiro") || q.contains("who is the founder") ->
+                "Jiro was founded by Shafian Ahmed. The idea came from his own struggles with focus and his observation that many other people face similar difficulties."
+            q.contains("parent company") ->
+                "Jiro is a sister company of B-Lab, its parent company."
+            q.contains("why was jiro created") || q.contains("why create jiro") ->
+                "Jiro was created to address the everyday difficulty of staying focused in a world full of distractions. Its goal is to make focused work simple and help people understand their own productivity patterns."
+            q.contains("different from other") || q.contains("why jiro") ->
+                "Jiro aims to go beyond a timer by helping users understand their focus duration, consistency, session history, and productivity patterns—while keeping the experience simple and minimal."
+            q.contains("does jiro use ai") || q.contains("artificial intelligence") ->
+                "Jiro's current core insights are designed to use recorded focus data and automated analysis rather than depending on a direct external AI API. Features may evolve as the platform develops."
+            q.contains("how secure") || q.contains("security") ->
+                "Jiro is being developed with a focus on privacy, data protection, and security. Our goal is to make Jiro one of the most secure platforms in the productivity space; that claim should be treated as an ambition until independently verified."
+            q.contains("statistics") || q.contains("total users") || q.contains("community") ->
+                "Jiro can show personal statistics such as completed focus sessions, focus duration, and active days from recorded activity. Community-wide figures such as total users and total focus hours should appear only when verified aggregate data is available."
             listOf("week", "total", "how much", "hours", "duration").any { it in q } ->
                 if (parsed.isEmpty()) "You don't have any completed Focus sessions recorded yet. Complete a session and your progress will appear here."
                 else "Your recorded Focus time is " + totalHours + "h " + remainingMinutes + "m across " + parsed.size + " completed sessions. You've focused on " + days + " recorded days."
@@ -81,33 +109,48 @@ fun InsightScreen(onBack: () -> Unit) {
                 }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                    Text("JIRO INSIGHT", color = InsightText, fontFamily = InsightPixel, fontSize = 11.sp, letterSpacing = .5.sp)
-                    Text("Your personal productivity guide", color = InsightMuted, fontSize = 10.sp)
+                    Text("INSIGHTS & FAQS", color = InsightText, fontFamily = InsightPixel, fontSize = 11.sp, letterSpacing = .5.sp)
+                    Text("About Jiro and your focus progress", color = InsightMuted, fontSize = 10.sp)
                 }
                 Text("✦", color = Color(0xFF9FC5FF), fontSize = 23.sp)
             }
 
             if (messages.isEmpty()) {
-                Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Spacer(Modifier.height(18.dp))
                     Box(Modifier.size(62.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFF426BAA), Color(0xFF172943)))).border(1.dp, Color(0xFF7396D0), CircleShape), contentAlignment = Alignment.Center) {
                         Text("✦", color = Color(0xFFD7E6FF), fontSize = 30.sp)
                     }
-                    Spacer(Modifier.height(24.dp))
-                    Text("Hello there.", color = InsightText, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(20.dp))
+                    Text("Explore Jiro.", color = InsightText, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
-                    Text("What would you like to know about your progress?", color = InsightMuted, fontSize = 12.sp)
-                    Spacer(Modifier.height(30.dp))
+                    Text("Frequently asked questions", color = InsightMuted, fontSize = 12.sp)
+                    Spacer(Modifier.height(16.dp))
+                    faqQuestions.forEach { question ->
+                        Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(17.dp))
+                            .background(Color(0xFF14243B).copy(alpha = .88f))
+                            .border(1.dp, Color(0xFF405A80).copy(alpha = .55f), RoundedCornerShape(17.dp))
+                            .clickable {
+                                messages.add(InsightMessage(question, true))
+                                messages.add(InsightMessage(answerFor(question), false))
+                            }.padding(horizontal = 15.dp, vertical = 13.dp)) {
+                            Text(question, color = Color(0xFFDCE7F8), fontSize = 12.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    Text("YOUR FOCUS INSIGHTS", color = InsightText, fontFamily = InsightPixel, fontSize = 10.sp, letterSpacing = .4.sp)
                     suggestions.forEach { suggestion ->
-                        Box(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(17.dp))
+                        Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(17.dp))
                             .background(Color(0xFF14243B).copy(alpha = .88f))
                             .border(1.dp, Color(0xFF405A80).copy(alpha = .55f), RoundedCornerShape(17.dp))
                             .clickable {
                                 messages.add(InsightMessage(suggestion, true))
                                 messages.add(InsightMessage(answerFor(suggestion), false))
-                            }.padding(horizontal = 15.dp, vertical = 14.dp)) {
+                            }.padding(horizontal = 15.dp, vertical = 13.dp)) {
                             Text(suggestion, color = Color(0xFFDCE7F8), fontSize = 12.sp)
                         }
                     }
+                    Spacer(Modifier.height(12.dp))
                 }
             } else {
                 LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
