@@ -52,7 +52,7 @@ fun JIRONavigation() {
     val authRepository = remember { SupabaseAuthRepository(context.applicationContext) }
     val cloudRepository = remember { JiroCloudDataRepository(context.applicationContext) }
     val scope = rememberCoroutineScope()
-    val googleWebClientId = "YOUR_GOOGLE_WEB_CLIENT_ID.apps.googleusercontent.com"
+    val googleWebClientId = "798394845710-q6h4rnenn8noctvktk09em4817lo2n8a.apps.googleusercontent.com"
     var authenticated by remember { mutableStateOf(false) }
     var showGetStarted by remember { mutableStateOf(false) }
     var restoringSession by remember { mutableStateOf(true) }
