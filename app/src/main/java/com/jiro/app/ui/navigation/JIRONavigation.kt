@@ -4,6 +4,15 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import com.jiro.app.R
+import kotlin.math.sin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -288,22 +297,7 @@ fun JIRONavigation() {
             composable("habit") { HabitScreen() }
             composable("schedule") { ScheduleScreen() }
             composable("profile") {
-                ProfileScreen(repository = authRepository, onLogout = {
-                    scope.launch {
-                        runCatching { authRepository.signOut() }
-                        authenticated = false
-                        showGetStarted = false
-                        nav.navigate("focus") { popUpTo(nav.graph.startDestinationId) { inclusive = true } }
-                    }
-                })
-            }
-        }
-    }
-    }
-}
-
-
-@Composable
+                ProfileScreen(repository = authRep@Composable
 private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -315,171 +309,205 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
     var username by remember { mutableStateOf("") }
     var providerMenu by remember { mutableStateOf(false) }
     var page by remember { mutableStateOf("home") }
-
     LaunchedEffect(Unit) {
         runCatching { repository.getCurrentUser() }.onSuccess {
             user = it
-            val metadata = it.optJSONObject("user_metadata")
-            fullName = metadata?.optString("full_name").orEmpty()
-                .ifBlank { it.optString("email").substringBefore("@") }
-            username = metadata?.optString("username").orEmpty()
-        }.onFailure {
-            Toast.makeText(context, it.message ?: "Could not load profile.", Toast.LENGTH_LONG).show()
-        }
+            val meta = it.optJSONObject("user_metadata")
+            fullName = meta?.optString("full_name").orEmpty().ifBlank { it.optString("email").substringBefore("@") }
+            username = meta?.optString("username").orEmpty()
+        }.onFailure { Toast.makeText(context, it.message ?: "Could not load profile.", Toast.LENGTH_LONG).show() }
         loading = false
     }
-
     val email = user?.optString("email").orEmpty()
     val userId = user?.optString("id").orEmpty()
-    val provider = user?.optJSONObject("app_metadata")?.optString("provider")
-        .orEmpty().ifBlank { "Email" }
-    val panel = Color(0xB3101D3A)
-    val line = Color(0xFF263B68)
+    val provider = user?.optJSONObject("app_metadata")?.optString("provider").orEmpty().ifBlank { "Email" }
     val accent = Color(0xFF78A5FF)
+    val panel = Color(0xB509142C)
+    val pixel = remember { FontFamily(Font(R.font.silkscreen_regular)) }
 
     if (page == "home") {
-        Box(Modifier.fillMaxSize().background(NavyBackground)) {
+        Box(Modifier.fillMaxSize().background(Color(0xFF020716))) {
+            ProfileSpaceBackground()
             Column(
                 Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
-                    .padding(horizontal = 22.dp, vertical = 18.dp),
+                    .verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("· J I R O", color = Color(0xFFEAF1FF), fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleLarge, modifier = Modifier.align(Alignment.Start))
-                Spacer(Modifier.height(34.dp))
-                Box(Modifier.size(116.dp)
-                    .background(Brush.radialGradient(listOf(Color(0xFF397DFF).copy(alpha = .28f), Color.Transparent)), CircleShape)
-                    .border(1.dp, accent.copy(alpha = .75f), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Person, contentDescription = "Default profile picture",
-                        tint = accent, modifier = Modifier.size(66.dp))
+                Text("·JIRO", color = Color(0xFFEAF1FF), fontFamily = pixel, fontSize = 19.sp,
+                    letterSpacing = 1.5.sp, modifier = Modifier.align(Alignment.Start))
+                Spacer(Modifier.height(28.dp))
+                Box(
+                    Modifier.size(116.dp).shadow(24.dp, CircleShape, ambientColor = Color(0xFF2478FF).copy(alpha = .8f))
+                        .background(Brush.radialGradient(listOf(Color(0xFF0B2456), Color(0xFF050D21), Color(0xFF020716))), CircleShape)
+                        .border(1.5.dp, accent, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("J", color = accent, fontFamily = pixel, fontSize = 46.sp)
+                    Text("▪", color = accent, fontSize = 15.sp, modifier = Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 24.dp))
                 }
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(15.dp))
                 Text(fullName.ifBlank { if (loading) "Loading profile…" else "JIRO User" },
-                    color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    color = Color.White, fontFamily = pixel, fontSize = 14.sp, maxLines = 1)
+                Spacer(Modifier.height(5.dp))
                 Text(if (username.isNotBlank()) "@$username" else email,
-                    color = accent, style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(24.dp))
+                    color = Color(0xFF8FB4FF), fontFamily = pixel, fontSize = 8.sp, maxLines = 1)
+                Spacer(Modifier.height(20.dp))
                 Box {
-                    Row(Modifier.fillMaxWidth(.86f).background(panel, RoundedCornerShape(40.dp))
-                        .border(1.dp, line, RoundedCornerShape(40.dp)).clickable { providerMenu = true }
-                        .padding(horizontal = 18.dp, vertical = 15.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        Text(if (provider.equals("google", true)) "G" else "•",
-                            color = Color(0xFF4285F4), fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.headlineSmall)
+                    Row(
+                        Modifier.fillMaxWidth(.84f).background(panel, RoundedCornerShape(40.dp))
+                            .border(1.dp, Color(0xFF314778), RoundedCornerShape(40.dp))
+                            .clickable { providerMenu = true }.padding(horizontal = 18.dp, vertical = 15.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
+                    ) {
+                        when (provider.lowercase()) {
+                            "google" -> GoogleMark(22.dp)
+                            "facebook" -> FacebookMark(22.dp)
+                            else -> Text("•", color = accent, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        }
                         Spacer(Modifier.width(12.dp))
                         Text("Signed in with $provider", color = Color.White, style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.width(10.dp))
-                        Text("⌄", color = accent, style = MaterialTheme.typography.titleLarge)
+                        Spacer(Modifier.weight(1f))
+                        Text("⌄", color = accent, fontSize = 24.sp)
                     }
                     DropdownMenu(expanded = providerMenu, onDismissRequest = { providerMenu = false }) {
-                        DropdownMenuItem(text = { Text("$provider · Connected") }, onClick = { providerMenu = false })
-                        DropdownMenuItem(text = { Text("Facebook · Coming soon") }, onClick = { providerMenu = false })
+                        DropdownMenuItem(text = { Text(if (provider.equals("email", true)) "Email · Connected" else "Email · Sign-in option") }, onClick = { providerMenu = false })
+                        DropdownMenuItem(text = { Row(verticalAlignment = Alignment.CenterVertically) {
+                            GoogleMark(20.dp); Spacer(Modifier.width(10.dp)); Text(if (provider.equals("google", true)) "Google · Connected" else "Google · Sign-in option")
+                        } }, onClick = { providerMenu = false })
+                        DropdownMenuItem(text = { Row(verticalAlignment = Alignment.CenterVertically) {
+                            FacebookMark(20.dp); Spacer(Modifier.width(10.dp)); Text("Facebook · Coming soon")
+                        } }, onClick = { providerMenu = false })
                     }
                 }
                 Spacer(Modifier.height(28.dp))
-                ProfileOption(Icons.Rounded.Person, "Account Information", "Name, username, email & user ID") { editing = true }
+                ProfileOption(Icons.Rounded.Person, "Account Information", "Name, username & more") { editing = true }
                 Spacer(Modifier.height(12.dp))
-                ProfileOption(Icons.Rounded.Security, "Privacy & Security Terms", "How JIRO handles account data") {
-                    page = "privacy"
-                }
+                ProfileOption(Icons.Rounded.Security, "Privacy & Security Terms", null) { page = "privacy" }
                 Spacer(Modifier.height(12.dp))
-                ProfileOption(Icons.Rounded.Info, "About JIRO", "Version 1.0.0 · A B-Lab product") {
-                    page = "about"
-                }
-                Spacer(Modifier.height(34.dp))
-                Row(Modifier.fillMaxWidth(.72f).background(panel, RoundedCornerShape(40.dp))
-                    .border(1.dp, line, RoundedCornerShape(40.dp)).clickable { onLogout() }
-                    .padding(vertical = 16.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Logout, contentDescription = null, tint = accent)
-                    Spacer(Modifier.width(12.dp))
+                ProfileOption(Icons.Rounded.Info, "About JIRO", "Version 1.0.0") { page = "about" }
+                Spacer(Modifier.height(30.dp))
+                Row(
+                    Modifier.fillMaxWidth(.72f).background(panel, RoundedCornerShape(40.dp))
+                        .border(1.dp, Color(0xFF314778), RoundedCornerShape(40.dp))
+                        .clickable { onLogout() }.padding(vertical = 14.dp),
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Rounded.Logout, null, tint = accent, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
                     Text("Log Out", color = accent, style = MaterialTheme.typography.titleMedium)
                 }
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(20.dp))
             }
         }
     } else {
-        val isPrivacy = page == "privacy"
-        val pageTitle = if (isPrivacy) "Privacy & Security" else "About JIRO"
-        val body = if (isPrivacy) {
-            "At JIRO, we take the privacy and security of our users and their account information seriously. We use Supabase Authentication to manage sign-in and account sessions, and information is transmitted through encrypted HTTPS connections. Access to account information is limited to the authenticated services and operations needed to provide the app’s features. We aim to collect and process only the information required to operate and improve JIRO, such as account details and the data you choose to save in the app. Your password is handled by the authentication provider and is not displayed in your profile. Never share your password or sign-in codes with anyone. Some information may be processed by service providers that help us operate authentication, hosting, and data storage. No internet-connected service can honestly guarantee that information is impossible for anyone to access; we work to use appropriate safeguards and access controls, and we will continue improving them as JIRO develops. If you have a question about your account or privacy, contact the JIRO team through the official support channel."
+        val privacy = page == "privacy"
+        val title = if (privacy) "Privacy & Security" else "About JIRO"
+        val body = if (privacy) {
+            "At JIRO, we take the privacy and security of our users and their account information seriously. We use Supabase Authentication to manage sign-in and account sessions, and information is transmitted through encrypted HTTPS connections. Access to account information is limited to the authenticated services and operations needed to provide the app’s features. We aim to collect and process only the information required to operate and improve JIRO, such as account details and the data you choose to save in the app. Your password is handled by the authentication provider and is not displayed in your profile. Some information may be processed by service providers that help us operate authentication, hosting, and data storage. No internet-connected service can honestly guarantee that information is impossible for anyone to access; we work to use appropriate safeguards and access controls."
         } else {
-            "JIRO is a productivity companion created to help people build focus, maintain consistent habits, and organize their schedules in one calm, connected space. The app brings together Focus tools, Habit Track, and Scheduling to support steady progress without unnecessary complexity. JIRO is a product by B-Lab, built around the idea that useful technology should feel clear, thoughtful, and dependable. We are continuing to develop the experience, improve reliability, and add features based on real user needs. Thank you for being part of the early JIRO journey.\n\nApp version: 1.0.0\nProduct: JIRO\nParent team: B-Lab"
+            "JIRO is a productivity companion created to help people build focus, maintain consistent habits, and organize their schedules in one calm, connected space. JIRO is a product by B-Lab, built around the idea that useful technology should feel clear, thoughtful, and dependable.\n\nApp version: 1.0.0\nProduct: JIRO\nParent team: B-Lab"
         }
-
-        Column(
-            Modifier.fillMaxSize().background(NavyBackground).statusBarsPadding()
-                .navigationBarsPadding().verticalScroll(androidx.compose.foundation.rememberScrollState())
-                .padding(horizontal = 22.dp, vertical = 18.dp)
-        ) {
+        Column(Modifier.fillMaxSize().background(Color(0xFF020716)).statusBarsPadding().navigationBarsPadding()
+            .verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp)) {
             TextButton(onClick = { page = "home" }, contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp)) {
-                Text("‹  Back to Profile", color = accent, style = MaterialTheme.typography.titleSmall)
+                Text("‹  Back to Profile", color = accent)
             }
             Spacer(Modifier.height(12.dp))
-            Text(pageTitle, color = Color.White, style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold)
+            Text(title, color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(20.dp))
             Column(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(24.dp))
-                .border(1.dp, line, RoundedCornerShape(24.dp)).padding(20.dp)) {
-                Text(body, color = Color(0xFFD8E3F8), style = MaterialTheme.typography.bodyLarge,
-                    lineHeight = 25.sp)
+                .border(1.dp, Color(0xFF263B68), RoundedCornerShape(24.dp)).padding(20.dp)) {
+                Text(body, color = Color(0xFFD8E3F8), style = MaterialTheme.typography.bodyLarge, lineHeight = 25.sp)
             }
             Spacer(Modifier.height(24.dp))
-            if (!isPrivacy) {
-                Text("JIRO  •  1.0.0", color = Color(0xFF91A9D8), style = MaterialTheme.typography.labelMedium)
-            }
+            if (!privacy) Text("JIRO  •  1.0.0", color = Color(0xFF91A9D8), style = MaterialTheme.typography.labelMedium)
         }
     }
-
     if (editing) {
         AlertDialog(
             onDismissRequest = { if (!saving) editing = false },
             title = { Text("Account Information") },
-            text = {
-                Column {
-                    Text("User ID", style = MaterialTheme.typography.labelMedium, color = accent)
-                    Text(userId.ifBlank { if (loading) "Loading…" else "Unavailable" }, style = MaterialTheme.typography.bodySmall)
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(value = fullName, onValueChange = { fullName = it },
-                        label = { Text("Full name") }, singleLine = true)
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(value = username, onValueChange = { username = it.filter { ch -> ch.isLetterOrDigit() || ch == '_' }.take(24) },
-                        label = { Text("Username") }, singleLine = true)
-                    Spacer(Modifier.height(8.dp))
-                    Text("Email: $email", style = MaterialTheme.typography.bodySmall)
+            text = { Column {
+                Text("User ID", color = accent, style = MaterialTheme.typography.labelMedium)
+                Text(userId.ifBlank { if (loading) "Loading…" else "Unavailable" }, style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(value = fullName, onValueChange = { fullName = it }, label = { Text("Full name") }, singleLine = true)
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(value = username, onValueChange = { username = it.filter { ch -> ch.isLetterOrDigit() || ch == '_' }.take(24) },
+                    label = { Text("Username") }, singleLine = true)
+                Spacer(Modifier.height(8.dp))
+                Text("Email: $email", style = MaterialTheme.typography.bodySmall)
+            } },
+            confirmButton = { TextButton(onClick = {
+                if (fullName.isBlank() || username.isBlank()) Toast.makeText(context, "Name and username are required.", Toast.LENGTH_SHORT).show()
+                else scope.launch {
+                    saving = true
+                    runCatching { repository.updateProfile(fullName.trim(), username.trim()) }
+                        .onSuccess { user = it; editing = false; Toast.makeText(context, "Profile updated.", Toast.LENGTH_SHORT).show() }
+                        .onFailure { Toast.makeText(context, it.message ?: "Update failed.", Toast.LENGTH_LONG).show() }
+                    saving = false
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (fullName.isBlank() || username.isBlank()) {
-                        Toast.makeText(context, "Name and username are required.", Toast.LENGTH_SHORT).show()
-                    } else scope.launch {
-                        saving = true
-                        runCatching { repository.updateProfile(fullName.trim(), username.trim()) }
-                            .onSuccess { user = it; editing = false; Toast.makeText(context, "Profile updated.", Toast.LENGTH_SHORT).show() }
-                            .onFailure { Toast.makeText(context, it.message ?: "Update failed.", Toast.LENGTH_LONG).show() }
-                        saving = false
-                    }
-                }, enabled = !saving) { Text(if (saving) "Saving…" else "Save") }
-            },
+            }, enabled = !saving) { Text(if (saving) "Saving…" else "Save") } },
             dismissButton = { TextButton(onClick = { editing = false }, enabled = !saving) { Text("Cancel") } }
         )
     }
 }
 
 @Composable
-private fun ProfileOption(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Color(0xB3101D3A), RoundedCornerShape(24.dp))
-        .border(1.dp, Color(0xFF263B68), RoundedCornerShape(24.dp))
-        .clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 20.dp),
+private fun ProfileSpaceBackground() {
+    val transition = rememberInfiniteTransition(label = "profileSpace")
+    val phase by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(18000, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "spaceMotion")
+    val glow by transition.animateFloat(.4f, .85f, infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "planetPulse")
+    Canvas(Modifier.fillMaxSize()) {
+        val w = size.width; val h = size.height
+        drawCircle(Brush.radialGradient(listOf(Color(0xFF08265F).copy(alpha = .32f), Color.Transparent), Offset(w * .78f, h * .20f), w * .58f),
+            w * .58f, Offset(w * .78f, h * .20f))
+        val cx = w * .79f + sin(phase * 6.28f) * w * .012f
+        val cy = h * .205f; val r = w * .43f
+        drawCircle(Brush.radialGradient(listOf(Color(0xFF2F73FF).copy(alpha = glow * .30f), Color.Transparent), Offset(cx, cy), r * 1.3f), r * 1.3f, Offset(cx, cy))
+        drawCircle(Brush.radialGradient(listOf(Color(0xFF102B62), Color(0xFF050D21), Color(0xFF020716)), Offset(cx - r * .2f, cy - r * .15f), r), r, Offset(cx, cy))
+        drawCircle(Color(0xFF5B9CFF).copy(alpha = glow), r, Offset(cx, cy), style = Stroke(1.5.dp.toPx()))
+        for (i in 0 until 34) {
+            val bx = ((i * 73) % 997) / 997f
+            val by = ((i * 191) % 991) / 991f
+            val x = ((bx + phase * (if (i % 2 == 0) .018f else -.018f) + 1f) % 1f) * w
+            val y = (by + sin(phase * 6.28f + i) * .012f).let { ((it + 1f) % 1f) * h }
+            drawCircle(Color(0xFF9BC3FF).copy(alpha = .2f + (i % 4) * .12f), (1f + (i % 3) * .35f).dp.toPx(), Offset(x, y))
+        }
+    }
+}
+
+@Composable
+private fun GoogleMark(size: androidx.compose.ui.unit.Dp) {
+    Canvas(Modifier.size(size)) {
+        val sw = this.size.minDimension * .2f
+        drawArc(Color(0xFF4285F4), -45f, 90f, false, style = Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        drawArc(Color(0xFF34A853), 45f, 90f, false, style = Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        drawArc(Color(0xFFFBBC05), 135f, 90f, false, style = Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        drawArc(Color(0xFFEA4335), 225f, 90f, false, style = Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        drawLine(Color(0xFF4285F4), Offset(size.width * .48f, size.height * .52f), Offset(size.width * .94f, size.height * .52f), sw)
+    }
+}
+
+@Composable
+private fun FacebookMark(size: androidx.compose.ui.unit.Dp) {
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        Text("f", color = Color(0xFF1877F2), fontSize = (size.value * .95f).sp, fontWeight = FontWeight.Black)
+    }
+}
+
+@Composable
+private fun ProfileOption(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xB5101A36), Color(0xC9071026))), RoundedCornerShape(24.dp))
+        .border(1.dp, Color(0xFF263B68).copy(alpha = .72f), RoundedCornerShape(24.dp))
+        .clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = Color(0xFF6F9FFF), modifier = Modifier.size(34.dp))
-        Spacer(Modifier.width(20.dp))
+        Icon(icon, null, tint = Color(0xFF6F9FFF), modifier = Modifier.size(32.dp))
+        Spacer(Modifier.width(18.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium)
-            Text(subtitle, color = Color(0xFF91A9D8), style = MaterialTheme.typography.bodyMedium)
+            if (subtitle != null) Text(subtitle, color = Color(0xFF91A9D8), style = MaterialTheme.typography.bodyMedium)
         }
-        Text("›", color = Color(0xFF78A5FF), style = MaterialTheme.typography.headlineMedium)
+        Text("›", color = Color(0xFF78A5FF), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(start = 8.dp))
     }
 }
