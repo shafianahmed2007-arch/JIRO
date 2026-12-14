@@ -2,10 +2,6 @@ package com.jiro.app.ui.navigation
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.text.font.FontFamily
-import kotlin.math.sin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.RepeatMode
@@ -493,50 +489,77 @@ private fun ProfileOption(icon: ImageVector, title: String, subtitle: String?, o
 }
 
 
+
 @Composable
 private fun ProfileSpaceBackground() {
     val transition = rememberInfiniteTransition(label = "profileSpace")
     val phase by transition.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(18000, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "spaceMotion"
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 18000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "particleDrift"
     )
     val glow by transition.animateFloat(
-        initialValue = 0.35f, targetValue = 0.8f,
-        animationSpec = infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        initialValue = 0.35f,
+        targetValue = 0.85f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
         label = "planetGlow"
     )
-    Canvas(Modifier.fillMaxSize()) {
-        val w = size.width
-        val h = size.height
-        val cx = w * 0.80f + sin(phase * 6.28f) * w * 0.01f
-        val cy = h * 0.20f
-        val radius = w * 0.43f
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(Color(0xFF286DFF).copy(alpha = glow * 0.35f), Color.Transparent),
-                center = Offset(cx, cy), radius = radius * 1.35f
-            ), radius = radius * 1.35f, center = Offset(cx, cy)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF020716))
+    ) {
+        Box(
+            modifier = Modifier
+                .size(330.dp)
+                .align(Alignment.TopEnd)
+                .offset(x = 112.dp, y = 82.dp)
+                .shadow(36.dp, CircleShape, ambientColor = Color(0xFF286DFF).copy(alpha = glow))
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFF16366F),
+                            Color(0xFF07142F),
+                            Color(0xFF020716)
+                        )
+                    ),
+                    shape = CircleShape
+                )
+                .border(
+                    width = 1.5.dp,
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            Color(0xFF78AFFF).copy(alpha = glow),
+                            Color(0xFF173D8A).copy(alpha = 0.25f)
+                        )
+                    ),
+                    shape = CircleShape
+                )
         )
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(Color(0xFF102B62), Color(0xFF050D21), Color(0xFF020716)),
-                center = Offset(cx - radius * 0.2f, cy - radius * 0.15f), radius = radius
-            ), radius = radius, center = Offset(cx, cy)
+
+        val particlePositions = listOf(
+            0 to 150, 42 to 260, 105 to 390, 185 to 175,
+            245 to 330, 285 to 520, 65 to 610, 205 to 720,
+            12 to 850, 155 to 960, 270 to 1080, 90 to 1190
         )
-        drawCircle(
-            color = Color(0xFF5B9CFF).copy(alpha = glow), radius = radius,
-            center = Offset(cx, cy), style = Stroke(width = 1.5.dp.toPx())
-        )
-        for (i in 0 until 30) {
-            val baseX = ((i * 73) % 997) / 997f
-            val baseY = ((i * 191) % 991) / 991f
-            val x = ((baseX + phase * (if (i % 2 == 0) 0.018f else -0.018f) + 1f) % 1f) * w
-            val y = ((baseY + sin(phase * 6.28f + i.toFloat()) * 0.012f + 1f) % 1f) * h
-            drawCircle(
-                color = Color(0xFF9BC3FF).copy(alpha = 0.2f + (i % 4) * 0.12f),
-                radius = (1f + (i % 3) * 0.35f).dp.toPx(), center = Offset(x, y)
+        particlePositions.forEachIndexed { index, point ->
+            val drift = if (index % 2 == 0) phase * 18f else -phase * 18f
+            Box(
+                modifier = Modifier
+                    .offset(x = (point.first.toFloat() + drift).dp, y = point.second.dp)
+                    .size(if (index % 3 == 0) 3.dp else 2.dp)
+                    .shadow(5.dp, CircleShape, ambientColor = Color(0xFF75A9FF).copy(alpha = glow))
+                    .background(Color(0xFFB8D4FF).copy(alpha = 0.25f + glow * 0.45f), CircleShape)
             )
         }
     }
 }
+
