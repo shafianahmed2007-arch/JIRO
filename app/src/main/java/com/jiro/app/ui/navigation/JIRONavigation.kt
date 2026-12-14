@@ -1,6 +1,7 @@
 package com.jiro.app.ui.navigation
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.ui.text.font.FontFamily
 import kotlin.math.sin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Offset
@@ -531,7 +532,7 @@ private fun ProfileSpaceBackground() {
             val baseX = ((i * 73) % 997) / 997f
             val baseY = ((i * 191) % 991) / 991f
             val x = ((baseX + phase * (if (i % 2 == 0) 0.018f else -0.018f) + 1f) % 1f) * w
-            val y = ((baseY + sin(phase * 6.28f + i) * 0.012f + 1f) % 1f) * h
+            val y = ((baseY + sin(phase * 6.28f + i.toFloat()) * 0.012f + 1f) % 1f) * h
             drawCircle(
                 color = Color(0xFF9BC3FF).copy(alpha = 0.2f + (i % 4) * 0.12f),
                 radius = (1f + (i % 3) * 0.35f).dp.toPx(), center = Offset(x, y)
