@@ -79,6 +79,39 @@ class SupabaseAuthRepository(context: Context) {
         post("recover", JSONObject().put("email", email.trim()))
     }
 
+    suspend fun getCurrentUser(): JSONObject = withContext(Dispatchers.IO) {
+        val token = prefs.getString("access_token", null)
+            ?: throw IllegalStateException("Your session has expired. Please log in again.")
+        requestUser("GET", null, token)
+    }
+
+    suspend fun updateProfile(fullName: String, username: String): JSONObject = withContext(Dispatchers.IO) {
+        val token = prefs.getString("access_token", null)
+            ?: throw IllegalStateException("Your session has expired. Please log in again.")
+        val attributes = JSONObject().put("full_name", fullName.trim()).put("username", username.trim())
+        requestUser("PUT", JSONObject().put("data", attributes), token)
+    }
+
+    private fun requestUser(method: String, body: JSONObject?, bearer: String): JSONObject {
+        val connection = (URL("$BASE_URL/auth/v1/user").openConnection() as HttpURLConnection).apply {
+            requestMethod = method
+            connectTimeout = 15_000
+            readTimeout = 15_000
+            setRequestProperty("apikey", PUBLISHABLE_KEY)
+            setRequestProperty("Authorization", "Bearer $bearer")
+            setRequestProperty("Accept", "application/json")
+            if (body != null) { doOutput = true; setRequestProperty("Content-Type", "application/json") }
+        }
+        try {
+            if (body != null) connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val responseText = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            val json = if (responseText.isBlank()) JSONObject() else JSONObject(responseText)
+            if (status !in 200..299) throw IllegalStateException(json.optString("message", "Profile request failed ($status)."))
+            return json
+        } finally { connection.disconnect() }
+    }
     suspend fun signOut() = withContext(Dispatchers.IO) {
         try {
             val accessToken = prefs.getString("access_token", null)
