@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
@@ -41,6 +42,10 @@ import com.jiro.app.ui.theme.NavyBackground
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.outlined.Home
 
 private data class NavItem(val route: String, val label: String, val icon: ImageVector)
@@ -194,7 +199,8 @@ fun JIRONavigation() {
     val items = listOf(
         NavItem("focus", "Focus", Icons.Outlined.Home),
         NavItem("habit", "Habit Track", Icons.Rounded.BarChart),
-        NavItem("schedule", "Scheduling", Icons.Rounded.CalendarMonth)
+        NavItem("schedule", "Scheduling", Icons.Rounded.CalendarMonth),
+        NavItem("profile", "Profile", Icons.Rounded.Person)
     )
 
     Scaffold(
@@ -216,7 +222,7 @@ fun JIRONavigation() {
                         .border(1.dp, Color(0xFF7899D8).copy(alpha = .30f), RoundedCornerShape(40.dp))
                         .padding(horizontal = 9.dp, vertical = 7.dp)
                 ) {
-                    val slotWidth = maxWidth / 3
+                    val slotWidth = maxWidth / 4
                     val indicatorX by animateDpAsState(
                         targetValue = slotWidth * selectedIndex + (slotWidth - 48.dp) / 2,
                         animationSpec = tween(460, easing = FastOutSlowInEasing),
@@ -278,7 +284,134 @@ fun JIRONavigation() {
             composable("insight") { InsightScreen(onBack = { nav.popBackStack() }) }
             composable("habit") { HabitScreen() }
             composable("schedule") { ScheduleScreen() }
+            composable("profile") {
+                ProfileScreen(repository = authRepository, onLogout = {
+                    scope.launch {
+                        runCatching { authRepository.signOut() }
+                        authenticated = false
+                        showGetStarted = false
+                        nav.navigate("focus") { popUpTo(nav.graph.startDestinationId) { inclusive = true } }
+                    }
+                })
+            }
         }
     }
+    }
+}
+
+
+@Composable
+private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var user by remember { mutableStateOf<org.json.JSONObject?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var saving by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(false) }
+    var fullName by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
+    var providerMenu by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        runCatching { repository.getCurrentUser() }.onSuccess {
+            user = it
+            val metadata = it.optJSONObject("user_metadata")
+            fullName = metadata?.optString("full_name").orEmpty().ifBlank { it.optString("email").substringBefore("@") }
+            username = metadata?.optString("username").orEmpty()
+        }.onFailure { Toast.makeText(context, it.message ?: "Could not load profile.", Toast.LENGTH_LONG).show() }
+        loading = false
+    }
+    val email = user?.optString("email").orEmpty()
+    val userId = user?.optString("id").orEmpty()
+    val provider = user?.optJSONObject("app_metadata")?.optString("provider").orEmpty().ifBlank { "Email" }
+    val panel = Color(0xB3101D3A)
+    val line = Color(0xFF263B68)
+    val accent = Color(0xFF78A5FF)
+    Box(Modifier.fillMaxSize().background(NavyBackground)) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("· J I R O", color = Color(0xFFEAF1FF), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, modifier = Modifier.align(Alignment.Start))
+            Spacer(Modifier.height(34.dp))
+            Box(Modifier.size(116.dp).background(Brush.radialGradient(listOf(Color(0xFF397DFF).copy(alpha = .28f), Color.Transparent)), CircleShape).border(1.dp, accent.copy(alpha = .75f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Person, contentDescription = "Default profile picture", tint = accent, modifier = Modifier.size(66.dp))
+            }
+            Spacer(Modifier.height(18.dp))
+            Text(fullName.ifBlank { if (loading) "Loading profile…" else "JIRO User" }, color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+            Text(if (username.isNotBlank()) "@$username" else email, color = accent, style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.height(24.dp))
+            Box {
+                Row(Modifier.fillMaxWidth(.86f).background(panel, RoundedCornerShape(40.dp)).border(1.dp, line, RoundedCornerShape(40.dp)).clickable { providerMenu = true }.padding(horizontal = 18.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    Text("G", color = Color(0xFF4285F4), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
+                    Spacer(Modifier.width(12.dp))
+                    Text("Signed in with $provider", color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.width(10.dp))
+                    Text("⌄", color = accent, style = MaterialTheme.typography.titleLarge)
+                }
+                DropdownMenu(expanded = providerMenu, onDismissRequest = { providerMenu = false }) {
+                    DropdownMenuItem(text = { Text("Google · Connected") }, onClick = { providerMenu = false })
+                    DropdownMenuItem(text = { Text("Facebook · Coming soon") }, onClick = { providerMenu = false })
+                }
+            }
+            Spacer(Modifier.height(28.dp))
+            ProfileOption(Icons.Rounded.Person, "Account Information", "Name, username, email & user ID") { editing = true }
+            Spacer(Modifier.height(12.dp))
+            ProfileOption(Icons.Rounded.Security, "Privacy & Security Terms", "How JIRO handles account data") {
+                Toast.makeText(context, "JIRO uses authenticated access and encrypted connections. Account data is handled by Supabase under its security controls. No system can guarantee that data is inaccessible to everyone.", Toast.LENGTH_LONG).show()
+            }
+            Spacer(Modifier.height(12.dp))
+            ProfileOption(Icons.Rounded.Info, "About JIRO", "Version 1.0.0 · A B-Lab product") {
+                Toast.makeText(context, "JIRO · Version 1.0.0 · A B-Lab product", Toast.LENGTH_LONG).show()
+            }
+            Spacer(Modifier.height(34.dp))
+            Row(Modifier.fillMaxWidth(.72f).background(panel, RoundedCornerShape(40.dp)).border(1.dp, line, RoundedCornerShape(40.dp)).clickable { onLogout() }.padding(vertical = 16.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Logout, contentDescription = null, tint = accent)
+                Spacer(Modifier.width(12.dp))
+                Text("Log Out", color = accent, style = MaterialTheme.typography.titleMedium)
+            }
+            Spacer(Modifier.height(22.dp))
+        }
+    }
+    if (editing) {
+        AlertDialog(
+            onDismissRequest = { if (!saving) editing = false },
+            title = { Text("Account Information") },
+            text = {
+                Column {
+                    Text("User ID", style = MaterialTheme.typography.labelMedium, color = accent)
+                    Text(userId, style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(value = fullName, onValueChange = { fullName = it }, label = { Text("Full name") }, singleLine = true)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(value = username, onValueChange = { username = it }, label = { Text("Username") }, singleLine = true)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Email: $email", style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (fullName.isBlank() || username.isBlank()) {
+                        Toast.makeText(context, "Name and username are required.", Toast.LENGTH_SHORT).show()
+                    } else scope.launch {
+                        saving = true
+                        runCatching { repository.updateProfile(fullName, username) }
+                            .onSuccess { user = it; editing = false; Toast.makeText(context, "Profile updated.", Toast.LENGTH_SHORT).show() }
+                            .onFailure { Toast.makeText(context, it.message ?: "Update failed.", Toast.LENGTH_LONG).show() }
+                        saving = false
+                    }
+                }, enabled = !saving) { Text(if (saving) "Saving…" else "Save") }
+            },
+            dismissButton = { TextButton(onClick = { editing = false }, enabled = !saving) { Text("Cancel") } }
+        )
+    }
+}
+
+@Composable
+private fun ProfileOption(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().background(Color(0xB3101D3A), RoundedCornerShape(24.dp)).border(1.dp, Color(0xFF263B68), RoundedCornerShape(24.dp)).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = Color(0xFF6F9FFF), modifier = Modifier.size(34.dp))
+        Spacer(Modifier.width(20.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, color = Color(0xFF91A9D8), style = MaterialTheme.typography.bodyMedium)
+        }
+        Text("›", color = Color(0xFF78A5FF), style = MaterialTheme.typography.headlineMedium)
     }
 }
