@@ -1,4 +1,3 @@
-
 name: Build JIRO APK
 
 on:
@@ -24,11 +23,11 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Print debug signing SHA-1
-        run: gradle signingReport
-
       - name: Build Debug APK
         run: gradle assembleDebug
+
+      - name: Print debug signing SHA-1
+        run: gradle signingReport
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
