@@ -29,11 +29,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.material.icons.rounded.AddAPhoto
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -322,27 +320,12 @@ fun JIRONavigation() {
 private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val prefs = remember { context.getSharedPreferences("jiro_profile_ui", android.content.Context.MODE_PRIVATE) }
     var user by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var loading by remember { mutableStateOf(true) }
     var saving by remember { mutableStateOf(false) }
     var fullName by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var page by remember { mutableStateOf("home") }
-    var photoUri by remember { mutableStateOf(prefs.getString("profile_photo_uri", null)) }
-    val imagePicker = androidx.activity.compose.rememberLauncherForActivityResult(
-        contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(
-                    uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-            }
-            photoUri = uri.toString()
-            prefs.edit().putString("profile_photo_uri", photoUri).apply()
-        }
-    }
 
     LaunchedEffect(Unit) {
         runCatching { repository.getCurrentUser() }.onSuccess {
@@ -371,36 +354,37 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
             "home" -> {
                 Column(
                     Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 22.dp, vertical = 18.dp),
+                        .padding(horizontal = 22.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("·JIRO", color = Color(0xFFEAF1FF), fontFamily = titleFont,
-                        fontSize = 18.sp, letterSpacing = 1.sp, modifier = Modifier.align(Alignment.Start))
-                    Spacer(Modifier.height(34.dp))
-                    ProfileAvatar(photoUri, 116.dp) { imagePicker.launch(arrayOf("image/*")) }
-                    Spacer(Modifier.height(18.dp))
+                    Row(Modifier.fillMaxWidth().height(42.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("JIRO", color = Color(0xFFEAF1FF), fontFamily = titleFont,
+                            fontSize = 23.sp, letterSpacing = 3.5.sp)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    ProfileAvatar(86.dp)
+                    Spacer(Modifier.height(10.dp))
                     Text(fullName.ifBlank { if (loading) "Loading profile…" else "JIRO User" },
                         color = Color.White, style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold)
                     Text(if (username.isNotBlank()) "@$username" else email,
                         color = accent, fontFamily = titleFont, fontSize = 9.sp)
-                    Spacer(Modifier.height(32.dp))
+                    Spacer(Modifier.height(16.dp))
                     ProfileOption(Icons.Rounded.Person, "Account Information", "Name, username & more") { page = "account" }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(9.dp))
                     ProfileOption(Icons.Rounded.Security, "Privacy & Security Terms", null) { page = "privacy" }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(9.dp))
                     ProfileOption(Icons.Rounded.Info, "About JIRO", "Version 1.0.0") { page = "about" }
-                    Spacer(Modifier.height(34.dp))
+                    Spacer(Modifier.height(16.dp))
                     Row(Modifier.fillMaxWidth(.72f).background(panel, RoundedCornerShape(40.dp))
                         .border(1.dp, line, RoundedCornerShape(40.dp)).clickable { onLogout() }
-                        .padding(vertical = 16.dp), horizontalArrangement = Arrangement.Center,
+                        .padding(vertical = 13.dp), horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Logout, contentDescription = null, tint = accent)
                         Spacer(Modifier.width(12.dp))
                         Text("Log Out", color = accent, style = MaterialTheme.typography.titleMedium)
                     }
-                    Spacer(Modifier.height(22.dp))
+                    Spacer(Modifier.height(4.dp))
                 }
             }
             "account" -> {
@@ -420,7 +404,7 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                     ).border(1.dp, Color(0xFF4389FF), RoundedCornerShape(34.dp))
                         .padding(horizontal = 22.dp, vertical = 22.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            ProfileAvatar(photoUri, 78.dp) { imagePicker.launch(arrayOf("image/*")) }
+                            ProfileAvatar(68.dp)
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
                                 Text("Account Information", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Medium)
@@ -430,19 +414,6 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                         Spacer(Modifier.height(22.dp))
                         HorizontalDivider(color = line)
                         Spacer(Modifier.height(18.dp))
-                        Text("PROFILE PHOTO", color = accent, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                        Spacer(Modifier.height(10.dp))
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                            .background(Color(0x80101F3D)).clickable { imagePicker.launch(arrayOf("image/*")) }
-                            .padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.AddAPhoto, null, tint = accent, modifier = Modifier.size(25.dp))
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text("Upload profile image", color = Color.White, fontSize = 14.sp)
-                                Text("Choose a photo from your device", color = Color(0xFF91A9D8), fontSize = 11.sp)
-                            }
-                        }
-                        Spacer(Modifier.height(20.dp))
                         ProfileEditField("Name", fullName, { fullName = it })
                         Spacer(Modifier.height(14.dp))
                         ProfileEditField("Username", username, {
@@ -578,35 +549,15 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
 }
 
 @Composable
-private fun ProfileAvatar(uri: String?, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
-    val context = LocalContext.current
-    val bitmap = remember(uri) {
-        uri?.let { savedUri ->
-            runCatching {
-                context.contentResolver.openInputStream(android.net.Uri.parse(savedUri))?.use { stream ->
-                    android.graphics.BitmapFactory.decodeStream(stream)?.asImageBitmap()
-                }
-            }.getOrNull()
-        }
-    }
-    Box(Modifier.size(size).clip(CircleShape).background(Color(0xFF07152F))
-        .border(1.dp, Color(0xFF4C91FF), CircleShape).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center) {
-        if (bitmap != null) {
-            androidx.compose.foundation.Image(
-                bitmap = bitmap,
-                contentDescription = "Profile photo",
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            Icon(Icons.Rounded.Person, contentDescription = "Upload profile photo",
-                tint = Color(0xFF65A2FF), modifier = Modifier.size(size * .56f))
-        }
-        Box(Modifier.align(Alignment.BottomEnd).size(27.dp).background(Color(0xFF174FC1), CircleShape),
-            contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.AddAPhoto, null, tint = Color.White, modifier = Modifier.size(14.dp))
-        }
+private fun ProfileAvatar(size: androidx.compose.ui.unit.Dp) {
+    Box(
+        Modifier.size(size).clip(CircleShape)
+            .background(Brush.radialGradient(listOf(Color(0xFF244FAD), Color(0xFF101D3D), Color(0xFF071126)), CircleShape))
+            .border(1.dp, Color(0xFF4C91FF), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(Icons.Rounded.Person, contentDescription = "Default profile picture",
+            tint = Color(0xFF65A2FF), modifier = Modifier.size(size * .56f))
     }
 }
 
