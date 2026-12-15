@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.AddAPhoto
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -330,7 +331,7 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
     var page by remember { mutableStateOf("home") }
     var photoUri by remember { mutableStateOf(prefs.getString("profile_photo_uri", null)) }
     val imagePicker = androidx.activity.compose.rememberLauncherForActivityResult(
-        contract = androidx.activity.result.contract.ActivityResultContracts.GetContent()
+        contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
             runCatching {
@@ -377,7 +378,7 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                     Text("·JIRO", color = Color(0xFFEAF1FF), fontFamily = titleFont,
                         fontSize = 18.sp, letterSpacing = 1.sp, modifier = Modifier.align(Alignment.Start))
                     Spacer(Modifier.height(34.dp))
-                    ProfileAvatar(photoUri, 116.dp) { imagePicker.launch("image/*") }
+                    ProfileAvatar(photoUri, 116.dp) { imagePicker.launch(arrayOf("image/*")) }
                     Spacer(Modifier.height(18.dp))
                     Text(fullName.ifBlank { if (loading) "Loading profile…" else "JIRO User" },
                         color = Color.White, style = MaterialTheme.typography.headlineSmall,
@@ -578,22 +579,24 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
 
 @Composable
 private fun ProfileAvatar(uri: String?, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+    val context = LocalContext.current
     val bitmap = remember(uri) {
-        uri?.let { runCatching {
-            val stream = android.net.Uri.parse(it).let { parsed ->
-                // The selected image is read only for this avatar preview.
-                parsed
-            }
-            stream
-        }.getOrNull() }
+        uri?.let { savedUri ->
+            runCatching {
+                context.contentResolver.openInputStream(android.net.Uri.parse(savedUri))?.use { stream ->
+                    android.graphics.BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                }
+            }.getOrNull()
+        }
     }
     Box(Modifier.size(size).clip(CircleShape).background(Color(0xFF07152F))
         .border(1.dp, Color(0xFF4C91FF), CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center) {
         if (bitmap != null) {
             androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.graphics.painter.Painter // placeholder
-                , contentDescription = "Profile photo", modifier = Modifier.fillMaxSize()
+                bitmap = bitmap, contentDescription = "Profile photo",
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
             )
         } else {
             Icon(Icons.Rounded.Person, contentDescription = "Upload profile photo",
