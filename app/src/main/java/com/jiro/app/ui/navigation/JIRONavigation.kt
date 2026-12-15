@@ -594,7 +594,8 @@ private fun ProfileAvatar(uri: String?, size: androidx.compose.ui.unit.Dp, onCli
         contentAlignment = Alignment.Center) {
         if (bitmap != null) {
             androidx.compose.foundation.Image(
-                bitmap = bitmap, contentDescription = "Profile photo",
+                bitmap = bitmap,
+                contentDescription = "Profile photo",
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
