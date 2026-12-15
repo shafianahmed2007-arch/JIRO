@@ -28,6 +28,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.rounded.AddAPhoto
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -318,14 +321,27 @@ fun JIRONavigation() {
 private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val prefs = remember { context.getSharedPreferences("jiro_profile_ui", android.content.Context.MODE_PRIVATE) }
     var user by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var loading by remember { mutableStateOf(true) }
     var saving by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf(false) }
     var fullName by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
-    var providerMenu by remember { mutableStateOf(false) }
     var page by remember { mutableStateOf("home") }
+    var photoUri by remember { mutableStateOf(prefs.getString("profile_photo_uri", null)) }
+    val imagePicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+            photoUri = uri.toString()
+            prefs.edit().putString("profile_photo_uri", photoUri).apply()
+        }
+    }
 
     LaunchedEffect(Unit) {
         runCatching { repository.getCurrentUser() }.onSuccess {
@@ -341,141 +357,308 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
     }
 
     val email = user?.optString("email").orEmpty()
-    val userId = user?.optString("id").orEmpty()
     val provider = user?.optJSONObject("app_metadata")?.optString("provider")
         .orEmpty().ifBlank { "Email" }
-    val panel = Color(0xB3101D3A)
-    val line = Color(0xFF263B68)
+    val panel = Color(0xB30A1732)
+    val line = Color(0xFF20365F)
     val accent = Color(0xFF78A5FF)
+    val titleFont = FontFamily(Font(R.font.silkscreen_regular))
 
-    if (page == "home") {
-        Box(Modifier.fillMaxSize().background(Color(0xFF020716))) {
-            ProfileSpaceBackground()
-            Column(
-                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
-                    .padding(horizontal = 22.dp, vertical = 18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text("·JIRO", color = Color(0xFFEAF1FF), fontFamily = FontFamily(Font(R.font.silkscreen_regular)), fontSize = 18.sp, letterSpacing = 1.sp, modifier = Modifier.align(Alignment.Start))
-                Spacer(Modifier.height(34.dp))
-                Box(Modifier.size(116.dp)
-                    .background(Brush.radialGradient(listOf(Color(0xFF397DFF).copy(alpha = .28f), Color.Transparent)), CircleShape)
-                    .border(1.dp, accent.copy(alpha = .75f), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Person, contentDescription = "Default profile picture",
-                        tint = accent, modifier = Modifier.size(66.dp))
-                }
-                Spacer(Modifier.height(18.dp))
-                Text(fullName.ifBlank { if (loading) "Loading profile…" else "JIRO User" },
-                    color = Color.White, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                Text(if (username.isNotBlank()) "@$username" else email,
-                    color = accent, fontFamily = FontFamily(Font(R.font.silkscreen_regular)), fontSize = 9.sp)
-                Spacer(Modifier.height(24.dp))
-                Box {
-                    Row(Modifier.fillMaxWidth(.86f).background(panel, RoundedCornerShape(40.dp))
-                        .border(1.dp, line, RoundedCornerShape(40.dp)).clickable { providerMenu = true }
-                        .padding(horizontal = 18.dp, vertical = 15.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        Text(if (provider.equals("google", true)) "G" else "•",
-                            color = Color(0xFF4285F4), fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.headlineSmall)
+    Box(Modifier.fillMaxSize().background(Color(0xFF020716))) {
+        ProfileSpaceBackground()
+        when (page) {
+            "home" -> {
+                Column(
+                    Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 22.dp, vertical = 18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("·JIRO", color = Color(0xFFEAF1FF), fontFamily = titleFont,
+                        fontSize = 18.sp, letterSpacing = 1.sp, modifier = Modifier.align(Alignment.Start))
+                    Spacer(Modifier.height(34.dp))
+                    ProfileAvatar(photoUri, 116.dp) { imagePicker.launch("image/*") }
+                    Spacer(Modifier.height(18.dp))
+                    Text(fullName.ifBlank { if (loading) "Loading profile…" else "JIRO User" },
+                        color = Color.White, style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold)
+                    Text(if (username.isNotBlank()) "@$username" else email,
+                        color = accent, fontFamily = titleFont, fontSize = 9.sp)
+                    Spacer(Modifier.height(32.dp))
+                    ProfileOption(Icons.Rounded.Person, "Account Information", "Name, username & more") { page = "account" }
+                    Spacer(Modifier.height(12.dp))
+                    ProfileOption(Icons.Rounded.Security, "Privacy & Security Terms", null) { page = "privacy" }
+                    Spacer(Modifier.height(12.dp))
+                    ProfileOption(Icons.Rounded.Info, "About JIRO", "Version 1.0.0") { page = "about" }
+                    Spacer(Modifier.height(34.dp))
+                    Row(Modifier.fillMaxWidth(.72f).background(panel, RoundedCornerShape(40.dp))
+                        .border(1.dp, line, RoundedCornerShape(40.dp)).clickable { onLogout() }
+                        .padding(vertical = 16.dp), horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Logout, contentDescription = null, tint = accent)
                         Spacer(Modifier.width(12.dp))
-                        Text("Signed in with $provider", color = Color.White, style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.width(10.dp))
-                        Text("⌄", color = accent, style = MaterialTheme.typography.titleLarge)
+                        Text("Log Out", color = accent, style = MaterialTheme.typography.titleMedium)
                     }
-                    DropdownMenu(expanded = providerMenu, onDismissRequest = { providerMenu = false }) {
-                        DropdownMenuItem(text = { Text("$provider · Connected") }, onClick = { providerMenu = false })
-                        DropdownMenuItem(text = { Text("Facebook · Coming soon") }, onClick = { providerMenu = false })
+                    Spacer(Modifier.height(22.dp))
+                }
+            }
+            "account" -> {
+                Column(
+                    Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                        .verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 16.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ProfileBackButton { page = "home" }
+                        Spacer(Modifier.width(14.dp))
+                        Text("·JIRO", color = Color.White, fontFamily = titleFont, fontSize = 18.sp)
+                    }
+                    Spacer(Modifier.height(28.dp))
+                    Column(Modifier.fillMaxWidth().background(
+                        Brush.verticalGradient(listOf(Color(0xE6102144), Color(0xE607122B))),
+                        RoundedCornerShape(34.dp)
+                    ).border(1.dp, Color(0xFF4389FF), RoundedCornerShape(34.dp))
+                        .padding(horizontal = 22.dp, vertical = 22.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            ProfileAvatar(photoUri, 78.dp) { imagePicker.launch("image/*") }
+                            Spacer(Modifier.width(16.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("Account Information", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Medium)
+                                Text("Your account details in JIRO", color = accent, fontSize = 12.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(22.dp))
+                        HorizontalDivider(color = line)
+                        Spacer(Modifier.height(18.dp))
+                        Text("PROFILE PHOTO", color = accent, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                        Spacer(Modifier.height(10.dp))
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                            .background(Color(0x80101F3D)).clickable { imagePicker.launch("image/*") }
+                            .padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.AddAPhoto, null, tint = accent, modifier = Modifier.size(25.dp))
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text("Upload profile image", color = Color.White, fontSize = 14.sp)
+                                Text("Choose a photo from your device", color = Color(0xFF91A9D8), fontSize = 11.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(20.dp))
+                        ProfileEditField("Name", fullName, { fullName = it })
+                        Spacer(Modifier.height(14.dp))
+                        ProfileEditField("Username", username, {
+                            username = it.filter { ch -> ch.isLetterOrDigit() || ch == '_' }.take(24)
+                        })
+                        Spacer(Modifier.height(14.dp))
+                        Text("EMAIL ADDRESS", color = accent, fontSize = 10.sp, letterSpacing = 1.2.sp)
+                        Spacer(Modifier.height(6.dp))
+                        Text(email.ifBlank { "Not available" }, color = Color.White, fontSize = 14.sp)
+                        Spacer(Modifier.height(22.dp))
+                        HorizontalDivider(color = line)
+                        Spacer(Modifier.height(16.dp))
+                        Text("SIGN-IN METHODS", color = accent, fontSize = 10.sp, letterSpacing = 1.4.sp)
+                        Spacer(Modifier.height(10.dp))
+                        ProviderRow("Google", "G", provider.equals("google", true), Color(0xFF4285F4))
+                        Spacer(Modifier.height(9.dp))
+                        ProviderRow("Facebook", "f", provider.equals("facebook", true), Color(0xFF1877F2))
+                        Text(
+                            "Google and Facebook account linking are not enabled yet. Your current sign-in method is $provider.",
+                            color = Color(0xFF91A9D8), fontSize = 10.sp, lineHeight = 15.sp,
+                            modifier = Modifier.padding(top = 10.dp)
+                        )
+                        Spacer(Modifier.height(22.dp))
+                        Button(
+                            onClick = {
+                                if (fullName.isBlank() || username.isBlank()) {
+                                    Toast.makeText(context, "Name and username are required.", Toast.LENGTH_SHORT).show()
+                                } else scope.launch {
+                                    saving = true
+                                    runCatching { repository.updateProfile(fullName.trim(), username.trim()) }
+                                        .onSuccess {
+                                            user = it
+                                            Toast.makeText(context, "Account information updated.", Toast.LENGTH_SHORT).show()
+                                        }
+                                        .onFailure {
+                                            Toast.makeText(context, it.message ?: "Update failed.", Toast.LENGTH_LONG).show()
+                                        }
+                                    saving = false
+                                }
+                            },
+                            enabled = !saving && !loading,
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                            shape = RoundedCornerShape(24.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B55C9))
+                        ) { Text(if (saving) "Saving…" else "Save Changes", color = Color.White) }
+                    }
+                    Spacer(Modifier.height(24.dp))
+                }
+            }
+            "privacy" -> {
+                Column(
+                    Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                        .verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 16.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ProfileBackButton { page = "home" }
+                        Spacer(Modifier.width(14.dp))
+                        Text("·JIRO", color = Color.White, fontFamily = titleFont, fontSize = 18.sp)
+                    }
+                    Spacer(Modifier.height(54.dp))
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(150.dp).background(
+                            Brush.radialGradient(listOf(Color(0xFF164BB8).copy(alpha = .42f), Color.Transparent)),
+                            CircleShape
+                        ), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Security, null, tint = Color(0xFF69A5FF), modifier = Modifier.size(94.dp))
+                        }
+                    }
+                    Text("Privacy & Security", color = Color.White, fontFamily = titleFont,
+                        fontSize = 20.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth())
+                    Text("Your privacy matters to us.", color = accent, fontSize = 14.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 34.dp))
+                    PrivacyInfoCard(Icons.Rounded.Person, "Your Data, Our Priority",
+                        "We collect the information needed to provide JIRO features, such as account details and data you choose to save.")
+                    Spacer(Modifier.height(14.dp))
+                    PrivacyInfoCard(Icons.Rounded.VisibilityOff, "No Tracking, No Ads",
+                        "JIRO is designed as an ad-free experience. We do not use your focus or habit data to target advertisements.")
+                    Spacer(Modifier.height(14.dp))
+                    PrivacyInfoCard(Icons.Rounded.Security, "Security & Privacy",
+                        "Your account is protected by Supabase authentication and encrypted connections. No online service can guarantee absolute security.")
+                    Spacer(Modifier.height(30.dp))
+                    Text("Overview", color = Color.White, fontFamily = titleFont, fontSize = 16.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    Text(
+                        "At JIRO, we respect your privacy. Your account and saved information should remain under your control. We use the information needed to operate the app and provide its features. We do not sell personal information for advertising.",
+                        color = Color(0xFF9FB2D7), fontSize = 14.sp, lineHeight = 22.sp,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 20.dp)
+                    )
+                    Text("JIRO  •  Version 1.0.0", color = accent, fontSize = 12.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp))
+                }
+            }
+            else -> {
+                Column(
+                    Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                        .verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        ProfileBackButton { page = "home" }
+                        Spacer(Modifier.width(14.dp))
+                        Text("About JIRO", color = Color.White, fontSize = 18.sp)
+                    }
+                    Spacer(Modifier.height(105.dp))
+                    Text("J", color = Color(0xFF3D91FF), fontFamily = titleFont, fontSize = 100.sp,
+                        modifier = Modifier.shadow(22.dp, CircleShape, ambientColor = Color(0xFF167BFF)))
+                    Spacer(Modifier.height(22.dp))
+                    Text("About JIRO", color = Color.White, fontFamily = titleFont, fontSize = 23.sp)
+                    Text("Focus Better, Live Better", color = accent, fontSize = 16.sp,
+                        modifier = Modifier.padding(top = 14.dp))
+                    Spacer(Modifier.height(66.dp))
+                    Text(
+                        "JIRO is a productivity and focus companion app, designed to help you stay away from distractions, build better habits, and achieve more.",
+                        color = Color(0xFFA6B8DA), fontSize = 16.sp, lineHeight = 25.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                    Spacer(Modifier.height(62.dp))
+                    Text("Built by B Lab, powered by Purpose.", color = Color(0xFFA6B8DA), fontSize = 14.sp)
+                    Spacer(Modifier.height(66.dp))
+                    Column(Modifier.fillMaxWidth(.72f).clip(RoundedCornerShape(40.dp))
+                        .background(panel).border(1.dp, line, RoundedCornerShape(40.dp)).padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Version", color = accent, fontSize = 13.sp)
+                        Text("1.0.0", color = Color.White, fontSize = 19.sp)
                     }
                 }
-                Spacer(Modifier.height(28.dp))
-                ProfileOption(Icons.Rounded.Person, "Account Information", "Name, username & more") { editing = true }
-                Spacer(Modifier.height(12.dp))
-                ProfileOption(Icons.Rounded.Security, "Privacy & Security Terms", null) {
-                    page = "privacy"
-                }
-                Spacer(Modifier.height(12.dp))
-                ProfileOption(Icons.Rounded.Info, "About JIRO", "Version 1.0.0") {
-                    page = "about"
-                }
-                Spacer(Modifier.height(34.dp))
-                Row(Modifier.fillMaxWidth(.72f).background(panel, RoundedCornerShape(40.dp))
-                    .border(1.dp, line, RoundedCornerShape(40.dp)).clickable { onLogout() }
-                    .padding(vertical = 16.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Logout, contentDescription = null, tint = accent)
-                    Spacer(Modifier.width(12.dp))
-                    Text("Log Out", color = accent, style = MaterialTheme.typography.titleMedium)
-                }
-                Spacer(Modifier.height(22.dp))
-            }
-        }
-    } else {
-        val isPrivacy = page == "privacy"
-        val pageTitle = if (isPrivacy) "Privacy & Security" else "About JIRO"
-        val body = if (isPrivacy) {
-            "At JIRO, we take the privacy and security of our users and their account information seriously. We use Supabase Authentication to manage sign-in and account sessions, and information is transmitted through encrypted HTTPS connections. Access to account information is limited to the authenticated services and operations needed to provide the app’s features. We aim to collect and process only the information required to operate and improve JIRO, such as account details and the data you choose to save in the app. Your password is handled by the authentication provider and is not displayed in your profile. Never share your password or sign-in codes with anyone. Some information may be processed by service providers that help us operate authentication, hosting, and data storage. No internet-connected service can honestly guarantee that information is impossible for anyone to access; we work to use appropriate safeguards and access controls, and we will continue improving them as JIRO develops. If you have a question about your account or privacy, contact the JIRO team through the official support channel."
-        } else {
-            "JIRO is a productivity companion created to help people build focus, maintain consistent habits, and organize their schedules in one calm, connected space. The app brings together Focus tools, Habit Track, and Scheduling to support steady progress without unnecessary complexity. JIRO is a product by B-Lab, built around the idea that useful technology should feel clear, thoughtful, and dependable. We are continuing to develop the experience, improve reliability, and add features based on real user needs. Thank you for being part of the early JIRO journey.\n\nApp version: 1.0.0\nProduct: JIRO\nParent team: B-Lab"
-        }
-
-        Column(
-            Modifier.fillMaxSize().background(NavyBackground).statusBarsPadding()
-                .navigationBarsPadding().verticalScroll(androidx.compose.foundation.rememberScrollState())
-                .padding(horizontal = 22.dp, vertical = 18.dp)
-        ) {
-            TextButton(onClick = { page = "home" }, contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp)) {
-                Text("‹  Back to Profile", color = accent, style = MaterialTheme.typography.titleSmall)
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(pageTitle, color = Color.White, style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(20.dp))
-            Column(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(24.dp))
-                .border(1.dp, line, RoundedCornerShape(24.dp)).padding(20.dp)) {
-                Text(body, color = Color(0xFFD8E3F8), style = MaterialTheme.typography.bodyLarge,
-                    lineHeight = 25.sp)
-            }
-            Spacer(Modifier.height(24.dp))
-            if (!isPrivacy) {
-                Text("JIRO  •  1.0.0", color = Color(0xFF91A9D8), style = MaterialTheme.typography.labelMedium)
             }
         }
     }
+}
 
-    if (editing) {
-        AlertDialog(
-            onDismissRequest = { if (!saving) editing = false },
-            title = { Text("Account Information") },
-            text = {
-                Column {
-                    Text("User ID", style = MaterialTheme.typography.labelMedium, color = accent)
-                    Text(userId.ifBlank { if (loading) "Loading…" else "Unavailable" }, style = MaterialTheme.typography.bodySmall)
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(value = fullName, onValueChange = { fullName = it },
-                        label = { Text("Full name") }, singleLine = true)
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(value = username, onValueChange = { username = it.filter { ch -> ch.isLetterOrDigit() || ch == '_' }.take(24) },
-                        label = { Text("Username") }, singleLine = true)
-                    Spacer(Modifier.height(8.dp))
-                    Text("Email: $email", style = MaterialTheme.typography.bodySmall)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (fullName.isBlank() || username.isBlank()) {
-                        Toast.makeText(context, "Name and username are required.", Toast.LENGTH_SHORT).show()
-                    } else scope.launch {
-                        saving = true
-                        runCatching { repository.updateProfile(fullName.trim(), username.trim()) }
-                            .onSuccess { user = it; editing = false; Toast.makeText(context, "Profile updated.", Toast.LENGTH_SHORT).show() }
-                            .onFailure { Toast.makeText(context, it.message ?: "Update failed.", Toast.LENGTH_LONG).show() }
-                        saving = false
-                    }
-                }, enabled = !saving) { Text(if (saving) "Saving…" else "Save") }
-            },
-            dismissButton = { TextButton(onClick = { editing = false }, enabled = !saving) { Text("Cancel") } }
+@Composable
+private fun ProfileAvatar(uri: String?, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+    val bitmap = remember(uri) {
+        uri?.let { runCatching {
+            val stream = android.net.Uri.parse(it).let { parsed ->
+                // The selected image is read only for this avatar preview.
+                parsed
+            }
+            stream
+        }.getOrNull() }
+    }
+    Box(Modifier.size(size).clip(CircleShape).background(Color(0xFF07152F))
+        .border(1.dp, Color(0xFF4C91FF), CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center) {
+        if (bitmap != null) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.graphics.painter.Painter // placeholder
+                , contentDescription = "Profile photo", modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Icon(Icons.Rounded.Person, contentDescription = "Upload profile photo",
+                tint = Color(0xFF65A2FF), modifier = Modifier.size(size * .56f))
+        }
+        Box(Modifier.align(Alignment.BottomEnd).size(27.dp).background(Color(0xFF174FC1), CircleShape),
+            contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.AddAPhoto, null, tint = Color.White, modifier = Modifier.size(14.dp))
+        }
+    }
+}
+
+@Composable
+private fun ProfileEditField(label: String, value: String, onValueChange: (String) -> Unit) {
+    Column {
+        Text(label.uppercase(), color = Color(0xFF78A5FF), fontSize = 10.sp, letterSpacing = 1.2.sp)
+        Spacer(Modifier.height(6.dp))
+        OutlinedTextField(
+            value = value, onValueChange = onValueChange, singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                focusedBorderColor = Color(0xFF4D8FFF), unfocusedBorderColor = Color(0xFF263B68),
+                cursorColor = Color(0xFF78A5FF)
+            )
         )
+    }
+}
+
+@Composable
+private fun ProviderRow(label: String, mark: String, connected: Boolean, tint: Color) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+        .background(Color(0x80101F3D)).border(1.dp, Color(0xFF263B68), RoundedCornerShape(16.dp))
+        .padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(mark, color = tint, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(13.dp))
+        Text(label, color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Text(if (connected) "Connected" else "Not connected", color = if (connected) Color(0xFF83C9A0) else Color(0xFF91A9D8), fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun ProfileBackButton(onClick: () -> Unit) {
+    Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x80101F3D))
+        .border(1.dp, Color(0xFF263B68), CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center) {
+        Text("‹", color = Color(0xFF78A5FF), fontSize = 32.sp)
+    }
+}
+
+@Composable
+private fun PrivacyInfoCard(icon: ImageVector, title: String, body: String) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+        .background(Color(0xB3091731)).border(1.dp, Color(0xFF1D3158), RoundedCornerShape(24.dp))
+        .padding(18.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.size(58.dp).background(Color(0xFF0B2455), RoundedCornerShape(18.dp)),
+            contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color(0xFF65A2FF), modifier = Modifier.size(32.dp))
+        }
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(6.dp))
+            Text(body, color = Color(0xFF9FB2D7), fontSize = 13.sp, lineHeight = 19.sp)
+        }
     }
 }
 
@@ -494,8 +677,6 @@ private fun ProfileOption(icon: ImageVector, title: String, subtitle: String?, o
         Text("›", color = Color(0xFF78A5FF), style = MaterialTheme.typography.headlineLarge)
     }
 }
-
-
 
 
 @Composable
