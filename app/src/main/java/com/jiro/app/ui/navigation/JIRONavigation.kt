@@ -9,6 +9,11 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import com.jiro.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -351,7 +356,7 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                     .padding(horizontal = 22.dp, vertical = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("·JIRO", color = Color(0xFFEAF1FF), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 20.sp, letterSpacing = 2.sp, modifier = Modifier.align(Alignment.Start))
+                Text("·JIRO", color = Color(0xFFEAF1FF), fontFamily = FontFamily(Font(R.font.silkscreen_regular)), fontSize = 18.sp, letterSpacing = 1.sp, modifier = Modifier.align(Alignment.Start))
                 Spacer(Modifier.height(34.dp))
                 Box(Modifier.size(116.dp)
                     .background(Brush.radialGradient(listOf(Color(0xFF397DFF).copy(alpha = .28f), Color.Transparent)), CircleShape)
@@ -363,7 +368,7 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                 Text(fullName.ifBlank { if (loading) "Loading profile…" else "JIRO User" },
                     color = Color.White, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                 Text(if (username.isNotBlank()) "@$username" else email,
-                    color = accent, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyLarge)
+                    color = accent, fontFamily = FontFamily(Font(R.font.silkscreen_regular)), fontSize = 9.sp)
                 Spacer(Modifier.height(24.dp))
                 Box {
                     Row(Modifier.fillMaxWidth(.86f).background(panel, RoundedCornerShape(40.dp))
@@ -491,76 +496,103 @@ private fun ProfileOption(icon: ImageVector, title: String, subtitle: String?, o
 
 
 
+
 @Composable
 private fun ProfileSpaceBackground() {
-    val transition = rememberInfiniteTransition(label = "profileSpace")
-    val phase by transition.animateFloat(
+    val motion = rememberInfiniteTransition(label = "profileAmbientMotion")
+    val shapePhase by motion.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 18000, easing = FastOutSlowInEasing),
+            animation = tween(18000, easing = androidx.compose.animation.core.LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "particleDrift"
-    )
-    val glow by transition.animateFloat(
-        initialValue = 0.35f,
-        targetValue = 0.85f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "planetGlow"
+        label = "profileShapePhase"
     )
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF020716))
-    ) {
-        Box(
-            modifier = Modifier
-                .size(330.dp)
-                .align(Alignment.TopEnd)
-                .offset(x = 112.dp, y = 82.dp)
-                .shadow(36.dp, CircleShape, ambientColor = Color(0xFF286DFF).copy(alpha = glow))
-                .background(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            Color(0xFF16366F),
-                            Color(0xFF07142F),
-                            Color(0xFF020716)
-                        )
-                    ),
-                    shape = CircleShape
-                )
-                .border(
-                    width = 1.5.dp,
-                    brush = Brush.verticalGradient(
-                        listOf(
-                            Color(0xFF78AFFF).copy(alpha = glow),
-                            Color(0xFF173D8A).copy(alpha = 0.25f)
-                        )
-                    ),
-                    shape = CircleShape
-                )
+    Canvas(Modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+
+        drawCircle(
+            Brush.radialGradient(
+                listOf(Color(0xFF102F91).copy(alpha = .35f), Color.Transparent),
+                Offset(w * .5f, h * .28f), w * .78f
+            ),
+            w * .78f, Offset(w * .5f, h * .28f)
+        )
+        drawCircle(
+            Brush.radialGradient(
+                listOf(Color(0xFF09245F).copy(alpha = .26f), Color.Transparent),
+                Offset(w, h), w * .72f
+            ),
+            w * .72f, Offset(w, h)
         )
 
-        val particlePositions = listOf(
-            0 to 150, 42 to 260, 105 to 390, 185 to 175,
-            245 to 330, 285 to 520, 65 to 610, 205 to 720,
-            12 to 850, 155 to 960, 270 to 1080, 90 to 1190
+        // Same subtle geometric ambient motion used by the Focus screen.
+        drawCircle(
+            Color(0xFF568BFF).copy(alpha = .045f),
+            radius = w * .24f,
+            center = Offset(w * (.94f - .075f * shapePhase), h * (.20f + .055f * shapePhase)),
+            style = Stroke(width = 1.2.dp.toPx())
         )
-        particlePositions.forEachIndexed { index, point ->
-            val drift = if (index % 2 == 0) phase * 18f else -phase * 18f
-            Box(
-                modifier = Modifier
-                    .offset(x = (point.first.toFloat() + drift).dp, y = point.second.dp)
-                    .size(if (index % 3 == 0) 3.dp else 2.dp)
-                    .shadow(5.dp, CircleShape, ambientColor = Color(0xFF75A9FF).copy(alpha = glow))
-                    .background(Color(0xFFB8D4FF).copy(alpha = 0.25f + glow * 0.45f), CircleShape)
+        drawCircle(
+            Color(0xFF568BFF).copy(alpha = .035f),
+            radius = w * .34f,
+            center = Offset(w * (.96f - .035f * shapePhase), h * (.18f + .025f * shapePhase)),
+            style = Stroke(width = 1.dp.toPx())
+        )
+        rotate(degrees = shapePhase * 42f, pivot = Offset(w * .16f, h * .58f)) {
+            drawRoundRect(
+                Color(0xFF6C9DFF).copy(alpha = .035f),
+                topLeft = Offset(w * .05f, h * .48f),
+                size = androidx.compose.ui.geometry.Size(w * .22f, w * .22f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()),
+                style = Stroke(width = 1.dp.toPx())
             )
         }
+        drawRoundRect(
+            Color(0xFF6C9DFF).copy(alpha = .03f),
+            topLeft = Offset(w * (.76f + .065f * shapePhase), h * (.66f - .055f * shapePhase)),
+            size = androidx.compose.ui.geometry.Size(w * .15f, w * .15f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()),
+            style = Stroke(width = 1.dp.toPx())
+        )
+
+        // Floating dust particles drift slowly, matching Focus.
+        repeat(14) { i ->
+            val seed = i.toFloat()
+            val baseX = ((i * 73 + 31) % 997) / 997f * w
+            val baseY = ((i * 137 + 83) % 991) / 991f * h
+            val phase = shapePhase * 6.283f + seed * 1.71f
+            val x = baseX + kotlin.math.sin(phase * .72f) * (8.dp.toPx() + (i % 4) * 2.dp.toPx())
+            val y = baseY + kotlin.math.cos(phase) * (19.dp.toPx() + (i % 5) * 3.dp.toPx())
+            val pulse = .075f + ((kotlin.math.sin(phase * 1.35f) + 1f) * .045f)
+            val radius = (1.2f + (i % 4) * .48f).dp.toPx()
+            drawCircle(Color(0xFF9BC3FF).copy(alpha = pulse * .34f), radius = radius * 3.2f, center = Offset(x, y))
+            drawCircle(Color(0xFFC5DDFF).copy(alpha = pulse), radius = radius, center = Offset(x, y))
+            if (i % 5 == 0) {
+                val tail = 7.dp.toPx() + (i % 3) * 2.dp.toPx()
+                drawLine(
+                    Color(0xFF8AB8FF).copy(alpha = pulse * .48f),
+                    Offset(x - 1.dp.toPx(), y + tail),
+                    Offset(x + 1.dp.toPx(), y - tail),
+                    strokeWidth = .8.dp.toPx(),
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round
+                )
+            }
+        }
+
+        // Soft blue nebula glows, with no planets or large decorative objects.
+        val glowShift = kotlin.math.sin(shapePhase * 6.283f) * 18.dp.toPx()
+        drawCircle(
+            Brush.radialGradient(
+                listOf(Color(0xFF2D69FF).copy(alpha = .11f), Color.Transparent),
+                Offset(w * .16f, h * .62f + glowShift), w * .24f
+            ),
+            radius = w * .24f,
+            center = Offset(w * .16f, h * .62f + glowShift)
+        )
     }
 }
 
