@@ -420,7 +420,7 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                     ).border(1.dp, Color(0xFF4389FF), RoundedCornerShape(34.dp))
                         .padding(horizontal = 22.dp, vertical = 22.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            ProfileAvatar(photoUri, 78.dp) { imagePicker.launch("image/*") }
+                            ProfileAvatar(photoUri, 78.dp) { imagePicker.launch(arrayOf("image/*")) }
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
                                 Text("Account Information", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Medium)
@@ -433,7 +433,7 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                         Text("PROFILE PHOTO", color = accent, fontSize = 10.sp, letterSpacing = 1.5.sp)
                         Spacer(Modifier.height(10.dp))
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                            .background(Color(0x80101F3D)).clickable { imagePicker.launch("image/*") }
+                            .background(Color(0x80101F3D)).clickable { imagePicker.launch(arrayOf("image/*")) }
                             .padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.AddAPhoto, null, tint = accent, modifier = Modifier.size(25.dp))
                             Spacer(Modifier.width(12.dp))
