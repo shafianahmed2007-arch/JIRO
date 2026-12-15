@@ -1,5 +1,6 @@
 package com.jiro.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -118,9 +120,7 @@ fun InsightScreen(onBack: () -> Unit) {
             if (messages.isEmpty()) {
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(18.dp))
-                    Box(Modifier.size(62.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFF426BAA), Color(0xFF172943)))).border(1.dp, Color(0xFF7396D0), CircleShape), contentAlignment = Alignment.Center) {
-                        Text("✦", color = Color(0xFFD7E6FF), fontSize = 30.sp)
-                    }
+                    Image(painter = painterResource(id = R.drawable.jiro_mascot), contentDescription = "JIRO official mascot", modifier = Modifier.size(108.dp))
                     Spacer(Modifier.height(20.dp))
                     Text("Explore Jiro.", color = InsightText, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
