@@ -357,10 +357,6 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                         .padding(horizontal = 22.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Row(Modifier.fillMaxWidth().height(42.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("JIRO", color = Color(0xFFEAF1FF), fontFamily = titleFont,
-                            fontSize = 23.sp, letterSpacing = 3.5.sp)
-                    }
                     Spacer(Modifier.height(10.dp))
                     ProfileAvatar(86.dp)
                     Spacer(Modifier.height(10.dp))
