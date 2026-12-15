@@ -552,7 +552,7 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
 private fun ProfileAvatar(size: androidx.compose.ui.unit.Dp) {
     Box(
         Modifier.size(size).clip(CircleShape)
-            .background(Brush.radialGradient(listOf(Color(0xFF244FAD), Color(0xFF101D3D), Color(0xFF071126)), CircleShape))
+            .background(Brush.radialGradient(listOf(Color(0xFF244FAD), Color(0xFF101D3D), Color(0xFF071126))))
             .border(1.dp, Color(0xFF4C91FF), CircleShape),
         contentAlignment = Alignment.Center
     ) {
