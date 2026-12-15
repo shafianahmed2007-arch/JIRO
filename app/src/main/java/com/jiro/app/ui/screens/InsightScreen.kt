@@ -22,15 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jiro.app.R
@@ -118,10 +115,7 @@ fun InsightScreen(onBack: () -> Unit) {
                     Text("About Jiro and your focus progress", color = InsightMuted, fontSize = 10.sp)
                 }
                 Box(Modifier.size(36.dp).background(Brush.radialGradient(listOf(Color(0xFF438BFF).copy(alpha = .24f), Color.Transparent)), CircleShape), contentAlignment = Alignment.Center) {
-                    Image(painter = painterResource(id = R.drawable.jiro_mascot), contentDescription = "JIRO mascot", modifier = Modifier.size(34.dp).graphicsLayer {
-                        compositingStrategy = CompositingStrategy.Offscreen
-                        blendMode = BlendMode.Screen
-                    })
+                    Image(painter = painterResource(id = R.drawable.jiro_mascot), contentDescription = "JIRO mascot", modifier = Modifier.size(34.dp))
                 }
             }
 
@@ -129,10 +123,7 @@ fun InsightScreen(onBack: () -> Unit) {
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(18.dp))
                     Box(Modifier.size(132.dp).background(Brush.radialGradient(listOf(Color(0xFF2865FF).copy(alpha = .18f), Color(0xFF183A78).copy(alpha = .08f), Color.Transparent)), CircleShape), contentAlignment = Alignment.Center) {
-                        Image(painter = painterResource(id = R.drawable.jiro_mascot), contentDescription = "JIRO official mascot", modifier = Modifier.size(116.dp).graphicsLayer {
-                            compositingStrategy = CompositingStrategy.Offscreen
-                            blendMode = BlendMode.Screen
-                        })
+                        Image(painter = painterResource(id = R.drawable.jiro_mascot), contentDescription = "JIRO official mascot", modifier = Modifier.size(116.dp))
                     }
                     Spacer(Modifier.height(20.dp))
                     Text("Explore Jiro.", color = InsightText, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
