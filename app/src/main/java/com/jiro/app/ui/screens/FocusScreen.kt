@@ -249,7 +249,7 @@ fun FocusScreen(onInsightClick: () -> Unit = {}) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(Modifier.size(27.dp).background(Brush.radialGradient(listOf(Color(0xFF438BFF).copy(alpha = .28f), Color.Transparent)), CircleShape), contentAlignment = Alignment.Center) {
-                        Image(painter = painterResource(id = R.drawable.jiro_mascot), contentDescription = "JIRO mascot", modifier = Modifier.size(25.dp))
+                        AnimatedMascot(contentDescription = "JIRO mascot", modifier = Modifier.size(25.dp))
                     }
                     Spacer(Modifier.width(7.dp))
                     Text("INSIGHTS & FAQS", color = FocusText, fontFamily = FocusPixel, fontSize = 8.sp, letterSpacing = .2.sp)
