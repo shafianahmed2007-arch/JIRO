@@ -78,6 +78,13 @@ fun JIRONavigation() {
     var showGetStarted by remember { mutableStateOf(false) }
     var restoringSession by remember { mutableStateOf(true) }
     var authLoading by remember { mutableStateOf(false) }
+    var showJikuTour by remember { mutableStateOf(false) }
+    LaunchedEffect(authenticated) {
+        if (authenticated) {
+            val prefs = context.getSharedPreferences("jiro_onboarding", android.content.Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("jiku_tour_completed", false)) showJikuTour = true
+        }
+    }
 
     LaunchedEffect(Unit) {
         authenticated = authRepository.restoreSession()
@@ -310,6 +317,15 @@ fun JIRONavigation() {
                     }
                 })
             }
+        }
+        if (showJikuTour) {
+            JikuOnboarding(
+                onDismiss = {
+                    context.getSharedPreferences("jiro_onboarding", android.content.Context.MODE_PRIVATE)
+                        .edit().putBoolean("jiku_tour_completed", true).apply()
+                    showJikuTour = false
+                }
+            )
         }
     }
     }
