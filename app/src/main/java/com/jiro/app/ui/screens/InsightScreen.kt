@@ -115,7 +115,7 @@ fun InsightScreen(onBack: () -> Unit) {
                     Text("About Jiro and your focus progress", color = InsightMuted, fontSize = 10.sp)
                 }
                 Box(Modifier.size(36.dp).background(Brush.radialGradient(listOf(Color(0xFF438BFF).copy(alpha = .24f), Color.Transparent)), CircleShape), contentAlignment = Alignment.Center) {
-                    Image(painter = painterResource(id = R.drawable.jiro_mascot), contentDescription = "JIRO mascot", modifier = Modifier.size(34.dp))
+                    AnimatedMascot(contentDescription = "JIRO mascot", modifier = Modifier.size(34.dp))
                 }
             }
 
