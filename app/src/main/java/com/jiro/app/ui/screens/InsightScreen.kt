@@ -123,7 +123,7 @@ fun InsightScreen(onBack: () -> Unit) {
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(18.dp))
                     Box(Modifier.size(132.dp).background(Brush.radialGradient(listOf(Color(0xFF2865FF).copy(alpha = .18f), Color(0xFF183A78).copy(alpha = .08f), Color.Transparent)), CircleShape), contentAlignment = Alignment.Center) {
-                        Image(painter = painterResource(id = R.drawable.jiro_mascot), contentDescription = "JIRO official mascot", modifier = Modifier.size(116.dp))
+                        AnimatedMascot(contentDescription = "JIRO official mascot", modifier = Modifier.size(116.dp))
                     }
                     Spacer(Modifier.height(20.dp))
                     Text("Explore Jiro.", color = InsightText, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
