@@ -100,27 +100,61 @@ fun ScheduleScreen() {
     val dayPlans = plans.filter { it.date == selectedDate.toString() }.sortedBy { it.start }
     val ambient = rememberInfiniteTransition(label="scheduleAmbient")
     val headerGlow by ambient.animateFloat(.10f,.24f,infiniteRepeatable(tween(4200,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="headerGlow")
-    val particlePhase by ambient.animateFloat(0f,1f,infiniteRepeatable(tween(12000,easing=LinearEasing),RepeatMode.Restart),label="particleDrift")
-    val particleGlow by ambient.animateFloat(.18f,.48f,infiniteRepeatable(tween(2600,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="particleGlow")
+    val shapePhase by ambient.animateFloat(0f,1f,infiniteRepeatable(tween(18000,easing=LinearEasing),RepeatMode.Reverse),label="shapePhase")
+    val wavePhase by ambient.animateFloat(0f,1f,infiniteRepeatable(tween(2600,easing=LinearEasing),RepeatMode.Restart),label="wavePhase")
 
     Box(Modifier.fillMaxSize().background(SBg)) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF071733),SBg,Color(0xFF030B1D)))))
         Canvas(Modifier.fillMaxSize()) {
-            val dots = listOf(
-                Offset(size.width*.08f,size.height*(.12f+particlePhase*.08f)),
-                Offset(size.width*.91f,size.height*(.22f-particlePhase*.07f)),
-                Offset(size.width*.18f,size.height*(.58f+particlePhase*.05f)),
-                Offset(size.width*.82f,size.height*(.78f-particlePhase*.06f)),
-                Offset(size.width*.53f,size.height*(.36f+particlePhase*.04f)),
-                Offset(size.width*.36f,size.height*(.91f-particlePhase*.05f))
-            )
-            dots.forEachIndexed { i,p ->
-                val radius=(2.0f+(i%3)*.8f).dp.toPx()
-                drawCircle(Color(0xFF78B6FF).copy(alpha=particleGlow),radius*5.5f,p)
-                drawCircle(Color(0xFF9CCBFF).copy(alpha=.68f),radius,p)
+            val w = size.width
+            val h = size.height
+            drawCircle(Brush.radialGradient(listOf(Color(0xFF102F91).copy(.35f), Color.Transparent), Offset(w * .5f, h * .28f), w * .78f), w * .78f, Offset(w * .5f, h * .28f))
+            drawCircle(Brush.radialGradient(listOf(Color(0xFF09245F).copy(.26f), Color.Transparent), Offset(w, h), w * .72f), w * .72f, Offset(w, h))
+
+            // Very subtle geometric accents, matching the Welcome / Get Started atmosphere.
+            drawCircle(Color(0xFF568BFF).copy(alpha = .045f), radius = w * .24f, center = Offset(w * (.94f - .075f * shapePhase), h * (.20f + .055f * shapePhase)), style = Stroke(width = 1.2.dp.toPx()))
+            drawCircle(Color(0xFF568BFF).copy(alpha = .035f), radius = w * .34f, center = Offset(w * (.96f - .035f * shapePhase), h * (.18f + .025f * shapePhase)), style = Stroke(width = 1.dp.toPx()))
+            rotate(degrees = shapePhase * 42f, pivot = Offset(w * .16f, h * .58f)) {
+                drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .035f), topLeft = Offset(w * .05f, h * .48f), size = androidx.compose.ui.geometry.Size(w * .22f, w * .22f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
             }
-            drawCircle(Color(0xFF176BFF).copy(alpha=.09f),size.width*.32f,Offset(size.width*.96f,size.height*.48f))
-            drawCircle(Color(0xFF176BFF).copy(alpha=.07f),size.width*.25f,Offset(size.width*.02f,size.height*.82f))
+            drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .03f), topLeft = Offset(w * (.76f + .065f * shapePhase), h * (.66f - .055f * shapePhase)), size = androidx.compose.ui.geometry.Size(w * .15f, w * .15f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
+            drawCircle(Color(0xFF8CB8FF).copy(alpha = .07f), radius = 2.dp.toPx(), center = Offset(w * .13f, h * (.34f + .055f * shapePhase)))
+            drawCircle(Color(0xFF8CB8FF).copy(alpha = .06f), radius = 2.dp.toPx(), center = Offset(w * .86f, h * (.52f - .05f * shapePhase)))
+            // Floating dust motes: each particle drifts on its own slow path and softly pulses.
+            repeat(14) { i ->
+                val seed = i.toFloat()
+                val baseX = ((i * 73 + 31) % 997) / 997f * w
+                val baseY = ((i * 137 + 83) % 991) / 991f * h
+                val phase = shapePhase * 6.283f + seed * 1.71f
+                val x = baseX + kotlin.math.sin(phase * .72f) * (8.dp.toPx() + (i % 4) * 2.dp.toPx())
+                val y = baseY + kotlin.math.cos(phase) * (19.dp.toPx() + (i % 5) * 3.dp.toPx())
+                val pulse = .075f + ((kotlin.math.sin(phase * 1.35f) + 1f) * .045f)
+                val radius = (1.2f + (i % 4) * .48f).dp.toPx()
+                drawCircle(Color(0xFF9BC3FF).copy(alpha = pulse * .34f), radius = radius * 3.2f, center = Offset(x, y))
+                drawCircle(Color(0xFFC5DDFF).copy(alpha = pulse), radius = radius, center = Offset(x, y))
+                if (i % 5 == 0) {
+                    val tail = 7.dp.toPx() + (i % 3) * 2.dp.toPx()
+                    drawLine(
+                        Color(0xFF8AB8FF).copy(alpha = pulse * .48f),
+                        Offset(x - 1.dp.toPx(), y + tail),
+                        Offset(x + 1.dp.toPx(), y - tail),
+                        strokeWidth = .8.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
+            }
+            // Slow, soft blue nebula glows that drift independently behind the timer.
+            val glowShift = kotlin.math.sin(shapePhase * 6.283f) * 18.dp.toPx()
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0xFF2D69FF).copy(alpha = .11f), Color.Transparent), Offset(w * .16f, h * .62f + glowShift), w * .24f),
+                radius = w * .24f,
+                center = Offset(w * .16f, h * .62f + glowShift)
+            )
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0xFF6CA2FF).copy(alpha = .085f), Color.Transparent), Offset(w * .88f, h * .34f - glowShift), w * .20f),
+                radius = w * .20f,
+                center = Offset(w * .88f, h * .34f - glowShift)
+            )
         }
         CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(fontFamily=ScheduleFont)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=20.dp)) {
@@ -128,7 +162,7 @@ fun ScheduleScreen() {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.radialGradient(listOf(Color(0xFF164A9A).copy(alpha=headerGlow),Color(0xFF071733),Color.Transparent))).padding(top=10.dp,bottom=15.dp)) {
                 Text("JIRO",fontFamily=SPixel,color=SText,fontSize=17.sp,letterSpacing=2.sp)
                 Spacer(Modifier.height(19.dp))
-                Text("Scheduling",fontFamily=ScheduleFont,color=SText,fontSize=31.sp,fontWeight=FontWeight.Bold,letterSpacing=(-1.35).sp)
+                Text("Scheduling",fontFamily=ScheduleFont,color=SText,fontSize=31.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=(-1.1).sp)
                 Text("Plan your focus time.",color=Color(0xFF8499CE),fontSize=14.sp)
             }
             Spacer(Modifier.height(21.dp))
@@ -160,15 +194,15 @@ fun ScheduleScreen() {
                     Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF142542)).border(1.dp,Color(0xFF355786),CircleShape).clickable{
                         if(mode=="WEEKLY") selectedDate=selectedDate.minusWeeks(1) else { month=month.minusMonths(1); selectedDate=month.atDay(selectedDate.dayOfMonth.coerceAtMost(month.lengthOfMonth())) }; month=YearMonth.from(selectedDate)
                     },contentAlignment=Alignment.Center){Icon(Icons.Rounded.ChevronLeft,null,tint=SText)}
-                    Spacer(Modifier.weight(1f))
-                    Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable{
+                    Column(Modifier.weight(1f).padding(horizontal=5.dp).clip(RoundedCornerShape(12.dp)).clickable{
                         val c=Calendar.getInstance().apply{set(selectedDate.year,selectedDate.monthValue-1,selectedDate.dayOfMonth)}
                         DatePickerDialog(context,{_,y,m,d->selectedDate=LocalDate.of(y,m+1,d);month=YearMonth.from(selectedDate)},c.get(Calendar.YEAR),c.get(Calendar.MONTH),c.get(Calendar.DAY_OF_MONTH)).show()
-                    }.padding(horizontal=10.dp,vertical=3.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                        AnimatedContent(targetState=if(mode=="WEEKLY") selectedDate.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)) else month.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)),transitionSpec={ (slideInHorizontally(animationSpec=tween(420,easing=FastOutSlowInEasing)){it/4} + fadeIn(tween(300))) togetherWith (slideOutHorizontally(animationSpec=tween(320,easing=FastOutSlowInEasing)){-it/4} + fadeOut(tween(220))) },label="monthTitle") { value -> Text(value,color=SText,fontSize=18.sp,fontWeight=FontWeight.SemiBold) }
-                        Text("Tap to choose date",color=SMuted,fontSize=9.sp)
+                    }.padding(horizontal=4.dp,vertical=3.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                        AnimatedContent(targetState=if(mode=="WEEKLY") selectedDate.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)) else month.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)),transitionSpec={ fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },label="monthTitle") { value ->
+                            Text(value,color=SText,fontSize=16.sp,fontWeight=FontWeight.SemiBold,maxLines=1,softWrap=false,overflow=TextOverflow.Ellipsis)
+                        }
+                        Text("Tap to choose date",color=SMuted,fontSize=9.sp,maxLines=1)
                     }
-                    Spacer(Modifier.weight(1f))
                     Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF142542)).border(1.dp,Color(0xFF355786),CircleShape).clickable{
                         if(mode=="WEEKLY") selectedDate=selectedDate.plusWeeks(1) else { month=month.plusMonths(1); selectedDate=month.atDay(selectedDate.dayOfMonth.coerceAtMost(month.lengthOfMonth())) }; month=YearMonth.from(selectedDate)
                     },contentAlignment=Alignment.Center){Icon(Icons.Rounded.ChevronRight,null,tint=SText)}
