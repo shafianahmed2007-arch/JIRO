@@ -3,12 +3,16 @@ package com.jiro.app.ui.screens
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -21,19 +25,17 @@ import androidx.compose.material.icons.rounded.Book
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.*
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -91,28 +93,19 @@ fun ScheduleScreen() {
 
     val activeCount = plans.count { it.enabled }
     val dayPlans = plans.filter { it.date == selectedDate.toString() }.sortedBy { it.start }
-    val ambient = rememberInfiniteTransition(label="scheduleAmbient")
-    val drift by ambient.animateFloat(0f,1f,infiniteRepeatable(tween(8500,easing=LinearEasing),RepeatMode.Reverse),label="drift")
-    val glow by ambient.animateFloat(.06f,.14f,infiniteRepeatable(tween(6200),RepeatMode.Reverse),label="glow")
+    val ambient = rememberInfiniteTransition(label="scheduleHeaderAmbient")
+    val headerGlow by ambient.animateFloat(.10f,.22f,infiniteRepeatable(tween(4200,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="headerGlow")
 
     Box(Modifier.fillMaxSize().background(SBg)) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF071733),SBg,Color(0xFF030B1D)))))
-        Canvas(Modifier.fillMaxSize()) {
-            val pts=listOf(Offset(size.width*(.12f+drift*.025f),size.height*.18f),Offset(size.width*(.86f-drift*.03f),size.height*.3f),Offset(size.width*.2f,size.height*(.76f+drift*.02f)))
-            pts.forEachIndexed { i,p -> drawCircle(Color(0xFF3287FF).copy(alpha=.35f),(1.5f+i*.4f).dp.toPx(),p); drawCircle(Color(0xFF2865FF).copy(alpha=glow),(38f+i*12f).dp.toPx(),p) }
-            drawCircle(Color(0xFF1459D9).copy(alpha=.08f),size.width*.36f,Offset(size.width*1.04f,size.height*.18f))
-        }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=20.dp)) {
             Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.radialGradient(listOf(Color(0xFF164A9A).copy(alpha=headerGlow),Color(0xFF071733),Color.Transparent))).padding(top=10.dp,bottom=15.dp)) {
                 Text("JIRO",fontFamily=SPixel,color=SText,fontSize=17.sp,letterSpacing=2.sp)
-                Spacer(Modifier.weight(1f))
-                Box(Modifier.size(96.dp).background(Brush.radialGradient(listOf(Color(0xFF2865FF).copy(alpha=.22f),Color.Transparent)),CircleShape),contentAlignment=Alignment.Center) {
-                    AnimatedMascot(contentDescription="Jiku mascot",modifier=Modifier.size(82.dp))
-                }
+                Spacer(Modifier.height(19.dp))
+                Text("Scheduling",color=SText,fontSize=29.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=(-1.1).sp)
+                Text("Plan your focus time.",color=Color(0xFF8499CE),fontSize=14.sp)
             }
-            Text("Scheduling",color=SText,fontSize=29.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=(-1.1).sp)
-            Text("Plan your focus time.",color=Color(0xFF8499CE),fontSize=14.sp)
             Spacer(Modifier.height(21.dp))
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).background(Color(0xFF2585FF),CircleShape))
@@ -127,17 +120,7 @@ fun ScheduleScreen() {
             Spacer(Modifier.height(12.dp))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp)).background(Brush.verticalGradient(listOf(Color(0xE610203F),Color(0xD908142B))))
                 .border(1.dp,Color(0xFF28477D).copy(alpha=.72f),RoundedCornerShape(25.dp))
-                .pointerInput(mode,selectedDate,month) {
-                    var drag=0f
-                    detectHorizontalDragGestures(onHorizontalDrag={_,amount->drag+=amount},onDragEnd={
-                        if(kotlin.math.abs(drag)>55f) {
-                            val d=if(drag<0) 1L else -1L
-                            if(mode=="WEEKLY") selectedDate=selectedDate.plusWeeks(d)
-                            else { month=month.plusMonths(d); selectedDate=month.atDay(selectedDate.dayOfMonth.coerceAtMost(month.lengthOfMonth())) }
-                            month=YearMonth.from(selectedDate)
-                        }; drag=0f
-                    })
-                }.padding(16.dp)) {
+.padding(16.dp)) {
                 Row(Modifier.fillMaxWidth().clip(CircleShape).background(Color(0xFF09162E)).padding(4.dp)) {
                     listOf("WEEKLY","MONTHLY").forEach { m ->
                         val chosen=mode==m
@@ -156,7 +139,7 @@ fun ScheduleScreen() {
                         val c=Calendar.getInstance().apply{set(selectedDate.year,selectedDate.monthValue-1,selectedDate.dayOfMonth)}
                         DatePickerDialog(context,{_,y,m,d->selectedDate=LocalDate.of(y,m+1,d);month=YearMonth.from(selectedDate)},c.get(Calendar.YEAR),c.get(Calendar.MONTH),c.get(Calendar.DAY_OF_MONTH)).show()
                     }.padding(horizontal=10.dp,vertical=3.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                        Text(if(mode=="WEEKLY") selectedDate.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)) else month.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)),color=SText,fontSize=18.sp,fontWeight=FontWeight.SemiBold)
+                        AnimatedContent(targetState=if(mode=="WEEKLY") selectedDate.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)) else month.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)),transitionSpec={ (slideInHorizontally { it/3 } + fadeIn()) togetherWith (slideOutHorizontally { -it/3 } + fadeOut()) },label="monthTitle") { value -> Text(value,color=SText,fontSize=18.sp,fontWeight=FontWeight.SemiBold) }
                         Text("Tap to choose date",color=SMuted,fontSize=9.sp)
                     }
                     Spacer(Modifier.weight(1f))
@@ -221,8 +204,6 @@ fun ScheduleScreen() {
                             Spacer(Modifier.height(5.dp))
                             Text(if(active) "ACTIVE" else "PAUSED",color=if(active) Color(0xFF61DDBB) else SMuted,fontSize=8.sp,fontFamily=SPixel)
                         }
-                        Switch(checked=active,onCheckedChange={v->val i=plans.indexOfFirst{it.id==p.id};if(i>=0){plans[i]=plans[i].copy(enabled=v);persist()}},colors=SwitchDefaults.colors(checkedThumbColor=Color.White,checkedTrackColor=Color(0xFF2865FF),uncheckedThumbColor=SMuted,uncheckedTrackColor=Color(0xFF26364F)))
-                        Icon(Icons.Rounded.Edit,null,tint=SBright,modifier=Modifier.size(17.dp))
                     }
                 }
             }
@@ -233,10 +214,11 @@ fun ScheduleScreen() {
             Spacer(Modifier.height(24.dp))
         }
     }
-    if(editor) AlertDialog(onDismissRequest={editor=false},containerColor=Color(0xFF0D1A32),
+    if(editor) AlertDialog(onDismissRequest={editor=false},containerColor=Color(0xFF101E38),shape=RoundedCornerShape(26.dp),properties=DialogProperties(usePlatformDefaultWidth=false),modifier=Modifier.fillMaxWidth(.92f).border(1.dp,Color(0xFF355786).copy(alpha=.65f),RoundedCornerShape(26.dp)),
         title={Text(if(editingId==null) "Create Schedule" else "Edit Schedule",color=SText,fontSize=17.sp,fontWeight=FontWeight.SemiBold)},
-        text={Column(verticalArrangement=Arrangement.spacedBy(11.dp)){
-            OutlinedTextField(value=title,onValueChange={title=it},label={Text("Schedule name")},singleLine=true,colors=OutlinedTextFieldDefaults.colors(focusedTextColor=SText,unfocusedTextColor=SText,focusedBorderColor=SBright,unfocusedBorderColor=SMuted,focusedLabelColor=SBright,unfocusedLabelColor=SMuted))
+        text={Column(verticalArrangement=Arrangement.spacedBy(13.dp)){
+            Text(if(editingId==null) "Set up a new focus session." else "Update the details of this session.",color=SMuted,fontSize=12.sp)
+            OutlinedTextField(value=title,onValueChange={title=it},label={Text("Schedule name")},placeholder={Text("e.g. Deep Work")},singleLine=true,shape=RoundedCornerShape(14.dp),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=SText,unfocusedTextColor=SText,focusedBorderColor=SBright,unfocusedBorderColor=Color(0xFF496184),focusedLabelColor=SBright,unfocusedLabelColor=SMuted,focusedContainerColor=Color(0xFF142542),unfocusedContainerColor=Color(0xFF142542)))
             SchedulePickerRow("DATE",selectedDate.format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy")),Icons.Rounded.CalendarMonth){
                 val c=Calendar.getInstance().apply{set(selectedDate.year,selectedDate.monthValue-1,selectedDate.dayOfMonth)}
                 DatePickerDialog(context,{_,y,m,d->selectedDate=LocalDate.of(y,m+1,d);month=YearMonth.from(selectedDate)},c.get(Calendar.YEAR),c.get(Calendar.MONTH),c.get(Calendar.DAY_OF_MONTH)).show()
@@ -245,7 +227,7 @@ fun ScheduleScreen() {
             SchedulePickerRow("END TIME",end,Icons.Rounded.Schedule){val p=end.split(":");TimePickerDialog(context,{_,h,m->end="%02d:%02d".format(h,m)},p[0].toInt(),p[1].toInt(),true).show()}
             if(error.isNotBlank()) Text(error,color=Color(0xFFFF8D8D),fontSize=11.sp)
         }},
-        confirmButton={TextButton(onClick={
+        confirmButton={Button(onClick={
             val s=start.split(":").let{it[0].toInt()*60+it[1].toInt()};val e=end.split(":").let{it[0].toInt()*60+it[1].toInt()}
             when{title.isBlank()->error="Enter a schedule name.";e<=s->error="End time must be later than start time.";selectedDate.isBefore(LocalDate.now())->error="Choose today or a future date.";else->{
                 val id=editingId;val i=if(id==null)-1 else plans.indexOfFirst{it.id==id}
@@ -253,8 +235,8 @@ fun ScheduleScreen() {
                 if(i>=0) plans[i]=item else plans.add(item)
                 persist();editor=false;error=""
             }}
-        }){Text(if(editingId==null) "CREATE" else "SAVE CHANGES",color=SBright,fontWeight=FontWeight.Bold)}},
-        dismissButton={TextButton(onClick={editor=false}){Text("CANCEL",color=SMuted)}}
+        },shape=RoundedCornerShape(12.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1D5ED8))){Text(if(editingId==null) "Create schedule" else "Save changes",color=Color.White,fontWeight=FontWeight.SemiBold)}},
+        dismissButton={TextButton(onClick={editor=false}){Text("Cancel",color=SMuted)}}
     )
 }
 
