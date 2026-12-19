@@ -4,12 +4,14 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,12 +36,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.LocalTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,6 +61,7 @@ private val SText = Color(0xFFF1F5FF)
 private val SMuted = Color(0xFF8FA4CC)
 private val SBright = Color(0xFF75A7FF)
 private val SPixel = FontFamily(Font(R.font.silkscreen_regular))
+private val ScheduleFont = FontFamily(Font(R.font.space_grotesk))
 private data class FocusPlan(val id: Long, val title: String, val date: String, val start: String, val end: String, val enabled: Boolean)
 
 @Composable
@@ -93,17 +98,37 @@ fun ScheduleScreen() {
 
     val activeCount = plans.count { it.enabled }
     val dayPlans = plans.filter { it.date == selectedDate.toString() }.sortedBy { it.start }
-    val ambient = rememberInfiniteTransition(label="scheduleHeaderAmbient")
-    val headerGlow by ambient.animateFloat(.10f,.22f,infiniteRepeatable(tween(4200,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="headerGlow")
+    val ambient = rememberInfiniteTransition(label="scheduleAmbient")
+    val headerGlow by ambient.animateFloat(.10f,.24f,infiniteRepeatable(tween(4200,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="headerGlow")
+    val particlePhase by ambient.animateFloat(0f,1f,infiniteRepeatable(tween(12000,easing=LinearEasing),RepeatMode.Restart),label="particleDrift")
+    val particleGlow by ambient.animateFloat(.18f,.48f,infiniteRepeatable(tween(2600,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="particleGlow")
 
     Box(Modifier.fillMaxSize().background(SBg)) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF071733),SBg,Color(0xFF030B1D)))))
+        Canvas(Modifier.fillMaxSize()) {
+            val dots = listOf(
+                Offset(size.width*.08f,size.height*(.12f+particlePhase*.08f)),
+                Offset(size.width*.91f,size.height*(.22f-particlePhase*.07f)),
+                Offset(size.width*.18f,size.height*(.58f+particlePhase*.05f)),
+                Offset(size.width*.82f,size.height*(.78f-particlePhase*.06f)),
+                Offset(size.width*.53f,size.height*(.36f+particlePhase*.04f)),
+                Offset(size.width*.36f,size.height*(.91f-particlePhase*.05f))
+            )
+            dots.forEachIndexed { i,p ->
+                val radius=(2.0f+(i%3)*.8f).dp.toPx()
+                drawCircle(Color(0xFF78B6FF).copy(alpha=particleGlow),radius*5.5f,p)
+                drawCircle(Color(0xFF9CCBFF).copy(alpha=.68f),radius,p)
+            }
+            drawCircle(Color(0xFF176BFF).copy(alpha=.09f),size.width*.32f,Offset(size.width*.96f,size.height*.48f))
+            drawCircle(Color(0xFF176BFF).copy(alpha=.07f),size.width*.25f,Offset(size.width*.02f,size.height*.82f))
+        }
+        CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(fontFamily=ScheduleFont)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=20.dp)) {
             Spacer(Modifier.height(14.dp))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.radialGradient(listOf(Color(0xFF164A9A).copy(alpha=headerGlow),Color(0xFF071733),Color.Transparent))).padding(top=10.dp,bottom=15.dp)) {
                 Text("JIRO",fontFamily=SPixel,color=SText,fontSize=17.sp,letterSpacing=2.sp)
                 Spacer(Modifier.height(19.dp))
-                Text("Scheduling",color=SText,fontSize=29.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=(-1.1).sp)
+                Text("Scheduling",fontFamily=ScheduleFont,color=SText,fontSize=31.sp,fontWeight=FontWeight.Bold,letterSpacing=(-1.35).sp)
                 Text("Plan your focus time.",color=Color(0xFF8499CE),fontSize=14.sp)
             }
             Spacer(Modifier.height(21.dp))
@@ -120,6 +145,7 @@ fun ScheduleScreen() {
             Spacer(Modifier.height(12.dp))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp)).background(Brush.verticalGradient(listOf(Color(0xE610203F),Color(0xD908142B))))
                 .border(1.dp,Color(0xFF28477D).copy(alpha=.72f),RoundedCornerShape(25.dp))
+.animateContentSize(animationSpec=tween(430,easing=FastOutSlowInEasing))
 .padding(16.dp)) {
                 Row(Modifier.fillMaxWidth().clip(CircleShape).background(Color(0xFF09162E)).padding(4.dp)) {
                     listOf("WEEKLY","MONTHLY").forEach { m ->
@@ -139,7 +165,7 @@ fun ScheduleScreen() {
                         val c=Calendar.getInstance().apply{set(selectedDate.year,selectedDate.monthValue-1,selectedDate.dayOfMonth)}
                         DatePickerDialog(context,{_,y,m,d->selectedDate=LocalDate.of(y,m+1,d);month=YearMonth.from(selectedDate)},c.get(Calendar.YEAR),c.get(Calendar.MONTH),c.get(Calendar.DAY_OF_MONTH)).show()
                     }.padding(horizontal=10.dp,vertical=3.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                        AnimatedContent(targetState=if(mode=="WEEKLY") selectedDate.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)) else month.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)),transitionSpec={ (slideInHorizontally { it/3 } + fadeIn()) togetherWith (slideOutHorizontally { -it/3 } + fadeOut()) },label="monthTitle") { value -> Text(value,color=SText,fontSize=18.sp,fontWeight=FontWeight.SemiBold) }
+                        AnimatedContent(targetState=if(mode=="WEEKLY") selectedDate.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)) else month.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)),transitionSpec={ (slideInHorizontally(animationSpec=tween(420,easing=FastOutSlowInEasing)){it/4} + fadeIn(tween(300))) togetherWith (slideOutHorizontally(animationSpec=tween(320,easing=FastOutSlowInEasing)){-it/4} + fadeOut(tween(220))) },label="monthTitle") { value -> Text(value,color=SText,fontSize=18.sp,fontWeight=FontWeight.SemiBold) }
                         Text("Tap to choose date",color=SMuted,fontSize=9.sp)
                     }
                     Spacer(Modifier.weight(1f))
@@ -148,7 +174,11 @@ fun ScheduleScreen() {
                     },contentAlignment=Alignment.Center){Icon(Icons.Rounded.ChevronRight,null,tint=SText)}
                 }
                 Spacer(Modifier.height(17.dp))
-                if(mode=="WEEKLY") {
+                AnimatedContent(targetState=mode,transitionSpec={
+                    (slideInHorizontally(animationSpec=tween(420,easing=FastOutSlowInEasing)){it/5}+fadeIn(tween(300))) togetherWith
+                    (slideOutHorizontally(animationSpec=tween(300,easing=FastOutSlowInEasing)){-it/5}+fadeOut(tween(220)))
+                },label="calendarModeTransition") { displayMode ->
+                if(displayMode=="WEEKLY") {
                     val monday=selectedDate.minusDays((selectedDate.dayOfWeek.value-1).toLong())
                     Row(Modifier.fillMaxWidth()) {
                         (0..6).map{monday.plusDays(it.toLong())}.forEach{day->
@@ -177,6 +207,7 @@ fun ScheduleScreen() {
                             }
                         }
                     }
+                }
                 }
             }
             Spacer(Modifier.height(20.dp))
@@ -212,6 +243,7 @@ fun ScheduleScreen() {
                 Icon(Icons.Rounded.Add,null,tint=Color.White,modifier=Modifier.size(23.dp));Spacer(Modifier.width(10.dp));Text("Create Schedule",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
             }
             Spacer(Modifier.height(24.dp))
+        }
         }
     }
     if(editor) AlertDialog(onDismissRequest={editor=false},containerColor=Color(0xFF101E38),shape=RoundedCornerShape(26.dp),properties=DialogProperties(usePlatformDefaultWidth=false),modifier=Modifier.fillMaxWidth(.92f).border(1.dp,Color(0xFF355786).copy(alpha=.65f),RoundedCornerShape(26.dp)),
