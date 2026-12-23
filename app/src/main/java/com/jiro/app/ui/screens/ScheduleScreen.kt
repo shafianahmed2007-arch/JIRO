@@ -138,14 +138,14 @@ fun ScheduleScreen() {
         }
         CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(fontFamily=ScheduleFont)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=20.dp)) {
-            Spacer(Modifier.height(14.dp))
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.radialGradient(listOf(Color(0xFF164A9A).copy(alpha=headerGlow),Color(0xFF071733),Color.Transparent))).padding(top=10.dp,bottom=15.dp)) {
+            Spacer(Modifier.height(8.dp))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.radialGradient(listOf(Color(0xFF164A9A).copy(alpha=headerGlow),Color(0xFF071733),Color.Transparent))).padding(top=6.dp,bottom=9.dp)) {
                 Text("JIRO",fontFamily=SPixel,color=SText,fontSize=17.sp,letterSpacing=2.sp)
-                Spacer(Modifier.height(19.dp))
+                Spacer(Modifier.height(12.dp))
                 Text("Scheduling",fontFamily=ScheduleFont,color=SText,fontSize=29.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-0.55).sp)
                 Text("Plan your focus time.",color=Color(0xFF8499CE),fontSize=14.sp)
             }
-            Spacer(Modifier.height(21.dp))
+            Spacer(Modifier.height(12.dp))
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).background(Color(0xFF2585FF),CircleShape))
                 Spacer(Modifier.width(9.dp))
@@ -156,11 +156,11 @@ fun ScheduleScreen() {
                     Text("$activeCount Active",color=Color(0xFFB9D9E9),fontSize=11.sp)
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp)).background(Brush.verticalGradient(listOf(Color(0xE610203F),Color(0xD908142B))))
                 .border(1.dp,Color(0xFF28477D).copy(alpha=.72f),RoundedCornerShape(25.dp))
-.animateContentSize(animationSpec=tween(430,easing=FastOutSlowInEasing))
-.padding(16.dp)) {
+.animateContentSize(animationSpec=tween(300,easing=FastOutSlowInEasing))
+.padding(horizontal=13.dp, vertical=11.dp)) {
                 Row(Modifier.fillMaxWidth().clip(CircleShape).background(Color(0xFF09162E)).padding(4.dp)) {
                     listOf("WEEKLY","MONTHLY").forEach { m ->
                         val chosen=mode==m
@@ -169,7 +169,7 @@ fun ScheduleScreen() {
                         }
                     }
                 }
-                Spacer(Modifier.height(17.dp))
+                Spacer(Modifier.height(11.dp))
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF142542)).border(1.dp,Color(0xFF355786),CircleShape).clickable{
                         if(mode=="WEEKLY") { selectedDate=selectedDate.minusWeeks(1); month=YearMonth.from(selectedDate) } else { month=month.minusMonths(1); selectedDate=month.atDay(selectedDate.dayOfMonth.coerceAtMost(month.lengthOfMonth())) }
@@ -187,12 +187,8 @@ fun ScheduleScreen() {
                         if(mode=="WEEKLY") { selectedDate=selectedDate.plusWeeks(1); month=YearMonth.from(selectedDate) } else { month=month.plusMonths(1); selectedDate=month.atDay(selectedDate.dayOfMonth.coerceAtMost(month.lengthOfMonth())) }
                     },contentAlignment=Alignment.Center){Icon(Icons.Rounded.ChevronRight,null,tint=SText)}
                 }
-                Spacer(Modifier.height(17.dp))
-                AnimatedContent(targetState=mode,transitionSpec={
-                    (slideInHorizontally(animationSpec=tween(420,easing=FastOutSlowInEasing)){it/5}+fadeIn(tween(300))) togetherWith
-                    (slideOutHorizontally(animationSpec=tween(300,easing=FastOutSlowInEasing)){-it/5}+fadeOut(tween(220)))
-                },label="calendarModeTransition") { displayMode ->
-                if(displayMode=="WEEKLY") {
+                Spacer(Modifier.height(12.dp))
+                if(mode=="WEEKLY") {
                     val monday=selectedDate.minusDays((selectedDate.dayOfWeek.value-1).toLong())
                     Row(Modifier.fillMaxWidth()) {
                         (0..6).map{monday.plusDays(it.toLong())}.forEach{day->
@@ -206,8 +202,8 @@ fun ScheduleScreen() {
                         }
                     }
                 } else {
-                    Row(Modifier.fillMaxWidth()){listOf("Mon","Tue","Wed","Thu","Fri","Sat","Sun").forEach{Box(Modifier.weight(1f),contentAlignment=Alignment.Center){Text(it,color=SMuted,fontSize=9.sp)}}}
-                    Spacer(Modifier.height(9.dp))
+                    Row(Modifier.fillMaxWidth()){listOf("Mon","Tue","Wed","Thu","Fri","Sat","Sun").forEach{Box(Modifier.weight(1f),contentAlignment=Alignment.Center){Text(it,color=SMuted,fontSize=9.sp,maxLines=1)}}}
+                    Spacer(Modifier.height(5.dp))
                     val offset=month.atDay(1).dayOfWeek.value-1
                     val cells=((offset+month.lengthOfMonth()+6)/7)*7
                     for(w in 0 until cells/7) Row(Modifier.fillMaxWidth()){
@@ -216,21 +212,21 @@ fun ScheduleScreen() {
                             val date=if(valid) month.atDay(n) else null
                             val marked=date!=null&&plans.any{it.enabled&&it.date==date.toString()}
                             val selected=date==selectedDate
-                            Box(Modifier.weight(1f).height(43.dp).padding(2.dp).clip(RoundedCornerShape(11.dp)).background(if(selected) Brush.verticalGradient(listOf(Color(0xFF347EFF),Color(0xFF1746B5))) else Brush.verticalGradient(listOf(Color.Transparent,Color.Transparent))).clickable(enabled=valid){selectedDate=date!!;month=YearMonth.from(date!!)},contentAlignment=Alignment.Center){
-                                if(valid) Column(horizontalAlignment=Alignment.CenterHorizontally){Text(n.toString(),color=SText,fontSize=12.sp,fontWeight=if(selected) FontWeight.Bold else FontWeight.Normal);Spacer(Modifier.height(3.dp));Box(Modifier.size(4.dp).background(if(marked) SBright else Color.Transparent,CircleShape))}
+                            Box(Modifier.weight(1f).height(38.dp).padding(horizontal=2.dp, vertical=1.dp).clip(RoundedCornerShape(10.dp)).background(if(selected) Brush.verticalGradient(listOf(Color(0xFF347EFF),Color(0xFF1746B5))) else Brush.verticalGradient(listOf(Color.Transparent,Color.Transparent))).clickable(enabled=valid){selectedDate=date!!;month=YearMonth.from(date!!)},contentAlignment=Alignment.Center){
+                                if(valid) Column(horizontalAlignment=Alignment.CenterHorizontally){Text(n.toString(),color=SText,fontSize=12.sp,fontWeight=if(selected) FontWeight.Bold else FontWeight.Normal);Spacer(Modifier.height(2.dp));Box(Modifier.size(3.dp).background(if(marked) SBright else Color.Transparent,CircleShape))}
                             }
                         }
                     }
                 }
                 }
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                 Column(Modifier.weight(1f)){Text(selectedDate.format(DateTimeFormatter.ofPattern("EEEE, d MMMM",Locale.ENGLISH)),color=SText,fontSize=14.sp,fontWeight=FontWeight.SemiBold);Text("Your planned sessions",color=SMuted,fontSize=10.sp)}
                 Text("${dayPlans.size} SCHEDULES",color=SBright,fontFamily=SPixel,fontSize=8.sp)
             }
-            Spacer(Modifier.height(10.dp))
-            if(dayPlans.isEmpty()) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0x66101F3B)).border(1.dp,Color(0xFF29436E).copy(alpha=.55f),RoundedCornerShape(18.dp)).padding(vertical=22.dp),contentAlignment=Alignment.Center){
+            Spacer(Modifier.height(7.dp))
+            if(dayPlans.isEmpty()) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0x66101F3B)).border(1.dp,Color(0xFF29436E).copy(alpha=.55f),RoundedCornerShape(18.dp)).padding(vertical=14.dp),contentAlignment=Alignment.Center){
                 Column(horizontalAlignment=Alignment.CenterHorizontally){Icon(Icons.Rounded.CalendarMonth,null,tint=SBright,modifier=Modifier.size(25.dp));Spacer(Modifier.height(7.dp));Text("Nothing planned yet",color=SText,fontSize=12.sp);Text("Create a schedule for this day",color=SMuted,fontSize=10.sp)}
             } else Column(verticalArrangement=Arrangement.spacedBy(9.dp)){
                 dayPlans.forEach{p->
@@ -252,11 +248,11 @@ fun ScheduleScreen() {
                     }
                 }
             }
-            Spacer(Modifier.height(17.dp))
-            Button(onClick={create()},modifier=Modifier.fillMaxWidth().height(56.dp).shadow(15.dp,CircleShape,ambientColor=Color(0xFF176BFF).copy(alpha=.35f)),shape=CircleShape,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1557D9))){
+            Spacer(Modifier.height(10.dp))
+            Button(onClick={create()},modifier=Modifier.fillMaxWidth().height(50.dp).shadow(15.dp,CircleShape,ambientColor=Color(0xFF176BFF).copy(alpha=.35f)),shape=CircleShape,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1557D9))){
                 Icon(Icons.Rounded.Add,null,tint=Color.White,modifier=Modifier.size(23.dp));Spacer(Modifier.width(10.dp));Text("Create Schedule",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(12.dp))
         }
         }
     }
