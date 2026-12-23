@@ -34,6 +34,9 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -375,19 +378,19 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                 ) {
                     Spacer(Modifier.height(10.dp))
                     ProfileAvatar(86.dp)
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(14.dp))
                     Text(fullName.ifBlank { if (loading) "Loading profile…" else "JIRO User" },
                         color = Color.White, style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold)
                     Text(if (username.isNotBlank()) "@$username" else email,
                         color = accent, fontFamily = titleFont, fontSize = 9.sp)
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(24.dp))
                     ProfileOption(Icons.Rounded.Person, "Account Information", "Name, username & more") { page = "account" }
-                    Spacer(Modifier.height(9.dp))
+                    Spacer(Modifier.height(18.dp))
                     ProfileOption(Icons.Rounded.Security, "Privacy & Security Terms", null) { page = "privacy" }
-                    Spacer(Modifier.height(9.dp))
+                    Spacer(Modifier.height(18.dp))
                     ProfileOption(Icons.Rounded.Info, "About JIRO", "Version 1.0.0") { page = "about" }
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(26.dp))
                     Row(Modifier.fillMaxWidth(.72f).background(panel, RoundedCornerShape(40.dp))
                         .border(1.dp, line, RoundedCornerShape(40.dp)).clickable { onLogout() }
                         .padding(vertical = 13.dp), horizontalArrangement = Arrangement.Center,
@@ -440,9 +443,9 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                         Spacer(Modifier.height(16.dp))
                         Text("SIGN-IN METHODS", color = accent, fontSize = 10.sp, letterSpacing = 1.4.sp)
                         Spacer(Modifier.height(10.dp))
-                        ProviderRow("Google", "G", provider.equals("google", true), Color(0xFF4285F4))
+                        ProviderRow("Google / Gmail", "G", isProviderLinked(user, "google"), Color(0xFF4285F4))
                         Spacer(Modifier.height(9.dp))
-                        ProviderRow("Facebook", "f", provider.equals("facebook", true), Color(0xFF1877F2))
+                        ProviderRow("Facebook", "f", isProviderLinked(user, "facebook"), Color(0xFF1877F2))
                         Text(
                             "Google and Facebook account linking are not enabled yet. Your current sign-in method is $provider.",
                             color = Color(0xFF91A9D8), fontSize = 10.sp, lineHeight = 15.sp,
@@ -533,7 +536,8 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                         Text("About JIRO", color = Color.White, fontSize = 18.sp)
                     }
                     Spacer(Modifier.height(105.dp))
-                    Text("J", color = Color(0xFF3D91FF), fontFamily = titleFont, fontSize = 100.sp,
+                    Image(painter = painterResource(id = R.drawable.jiro_app_logo), contentDescription = "JIRO official logo", contentScale = ContentScale.Fit, modifier = Modifier.size(116.dp).shadow(22.dp, RoundedCornerShape(24.dp), ambientColor = Color(0xFF167BFF)))
+                    Text(" ", color = Color.Transparent, fontSize = 1.sp) //
                         modifier = Modifier.shadow(22.dp, CircleShape, ambientColor = Color(0xFF167BFF)))
                     Spacer(Modifier.height(22.dp))
                     Text("About JIRO", color = Color.White, fontFamily = titleFont, fontSize = 23.sp)
@@ -560,6 +564,25 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
     }
 }
 
+private fun isProviderLinked(user: org.json.JSONObject?, target: String): Boolean {
+    if (user == null) return false
+    val appMetadata = user.optJSONObject("app_metadata")
+    if (appMetadata?.optString("provider").equals(target, true)) return true
+    val providers = appMetadata?.optJSONArray("providers")
+    if (providers != null) {
+        for (index in 0 until providers.length()) {
+            if (providers.optString(index).equals(target, true)) return true
+        }
+    }
+    val identities = user.optJSONArray("identities")
+    if (identities != null) {
+        for (index in 0 until identities.length()) {
+            if (identities.optJSONObject(index)?.optString("provider").equals(target, true)) return true
+        }
+    }
+    return false
+}
+
 @Composable
 private fun ProfileAvatar(size: androidx.compose.ui.unit.Dp) {
     Box(
@@ -568,8 +591,7 @@ private fun ProfileAvatar(size: androidx.compose.ui.unit.Dp) {
             .border(1.dp, Color(0xFF4C91FF), CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        Icon(Icons.Rounded.Person, contentDescription = "Default profile picture",
-            tint = Color(0xFF65A2FF), modifier = Modifier.size(size * .56f))
+        Image(painter = painterResource(id = R.drawable.jiro_mascot), contentDescription = "Jiku mascot profile image", modifier = Modifier.fillMaxSize().padding(size * .12f), contentScale = ContentScale.Fit)
     }
 }
 
@@ -633,7 +655,7 @@ private fun PrivacyInfoCard(icon: ImageVector, title: String, body: String) {
 private fun ProfileOption(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().background(Color(0xB3101D3A), RoundedCornerShape(24.dp))
         .border(1.dp, Color(0xFF263B68), RoundedCornerShape(24.dp))
-        .clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 20.dp),
+        .clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 24.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = Color(0xFF6F9FFF), modifier = Modifier.size(34.dp))
         Spacer(Modifier.width(20.dp))
