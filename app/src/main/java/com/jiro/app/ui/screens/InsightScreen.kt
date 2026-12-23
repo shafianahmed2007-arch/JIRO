@@ -45,14 +45,9 @@ fun InsightScreen(onBack: () -> Unit) {
     val messages = remember { mutableStateListOf<InsightMessage>() }
     var input by remember { mutableStateOf("") }
     val faqQuestions = listOf(
-        "What is Jiro?",
-        "Who founded Jiro?",
-        "What is Jiro's parent company?",
-        "Why was Jiro created?",
-        "How is Jiro different from other focus apps?",
-        "Does Jiro use AI?",
-        "How secure is Jiro?",
-        "What statistics can users see in Jiro?"
+        "What is JIRO?",
+        "What is the purpose of JIRO?",
+        "Who built JIRO?"
     )
     val suggestions = listOf("How much did I focus this week?", "When am I most productive?", "How is my consistency?")
 
@@ -71,17 +66,11 @@ fun InsightScreen(onBack: () -> Unit) {
 
         return when {
             q.contains("what is jiro") ->
-                "Jiro is a minimalist focus platform designed to help people stay focused, avoid unnecessary distractions, and understand their productivity through useful personal data and insights."
-            q.contains("who founded jiro") || q.contains("who is the founder") ->
-                "Jiro was founded by Shafian Ahmed. The idea came from his own struggles with focus and his observation that many other people face similar difficulties."
-            q.contains("parent company") ->
-                "Jiro is a sister company of B-Lab, its parent company."
-            q.contains("why was jiro created") || q.contains("why create jiro") ->
-                "Jiro was created to address the everyday difficulty of staying focused in a world full of distractions. Its goal is to make focused work simple and help people understand their own productivity patterns."
-            q.contains("different from other") || q.contains("why jiro") ->
-                "Jiro aims to go beyond a timer by helping users understand their focus duration, consistency, session history, and productivity patterns—while keeping the experience simple and minimal."
-            q.contains("does jiro use ai") || q.contains("artificial intelligence") ->
-                "Jiro's current core insights are designed to use recorded focus data and automated analysis rather than depending on a direct external AI API. Features may evolve as the platform develops."
+                "JIRO is a productivity app that brings Focus sessions together with AI-generated insights to help users understand and improve the way they work."
+            q.contains("purpose of jiro") || q.contains("why was jiro created") || q.contains("why create jiro") ->
+                "JIRO's purpose is to help people build better focus habits through focused work sessions and AI-generated guidance, making productivity easier to understand and improve."
+            q.contains("who built jiro") || q.contains("who founded jiro") || q.contains("who is the founder") ->
+                "JIRO is built by B-Lab, a psychology-focused startup founded by young founders. Developer: Shafian Ahmed, Co-founder and CTO of B-Lab, with AI-assisted development."
             q.contains("how secure") || q.contains("security") ->
                 "Jiro is being developed with a focus on privacy, data protection, and security. Our goal is to make Jiro one of the most secure platforms in the productivity space; that claim should be treated as an ambition until independently verified."
             q.contains("statistics") || q.contains("total users") || q.contains("community") ->
