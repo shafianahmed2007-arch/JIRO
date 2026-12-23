@@ -380,10 +380,11 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                     ProfileAvatar(86.dp)
                     Spacer(Modifier.height(14.dp))
                     Text(fullName.ifBlank { if (loading) "Loading profile…" else "JIRO User" },
-                        color = Color.White, style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.SemiBold)
+                        color = Color.White, fontFamily = FontFamily.SansSerif,
+                        fontSize = 25.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.35).sp)
                     Text(if (username.isNotBlank()) "@$username" else email,
-                        color = accent, fontFamily = titleFont, fontSize = 9.sp)
+                        color = accent, fontFamily = FontFamily.SansSerif,
+                        fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = .7.sp)
                     Spacer(Modifier.height(24.dp))
                     ProfileOption(Icons.Rounded.Person, "Account Information", "Name, username & more") { page = "account" }
                     Spacer(Modifier.height(18.dp))
@@ -397,7 +398,8 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                         verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Logout, contentDescription = null, tint = accent)
                         Spacer(Modifier.width(12.dp))
-                        Text("Log Out", color = accent, style = MaterialTheme.typography.titleMedium)
+                        Text("Log Out", color = accent, fontFamily = FontFamily.SansSerif,
+                            fontSize = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = .1.sp)
                     }
                     Spacer(Modifier.height(4.dp))
                 }
@@ -658,8 +660,11 @@ private fun ProfileOption(icon: ImageVector, title: String, subtitle: String?, o
         Icon(icon, contentDescription = null, tint = Color(0xFF6F9FFF), modifier = Modifier.size(34.dp))
         Spacer(Modifier.width(20.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium)
-            if (subtitle != null) Text(subtitle, color = Color(0xFF91A9D8), style = MaterialTheme.typography.bodyMedium)
+            Text(title, color = Color.White, fontFamily = FontFamily.SansSerif,
+                fontSize = 17.sp, fontWeight = FontWeight.Medium, letterSpacing = .05.sp)
+            if (subtitle != null) Text(subtitle, color = Color(0xFF91A9D8),
+                fontFamily = FontFamily.SansSerif, fontSize = 14.sp,
+                fontWeight = FontWeight.Normal, letterSpacing = .1.sp)
         }
         Text("›", color = Color(0xFF78A5FF), style = MaterialTheme.typography.headlineLarge)
     }
