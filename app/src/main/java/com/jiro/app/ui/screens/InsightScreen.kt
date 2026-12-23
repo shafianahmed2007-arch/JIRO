@@ -49,7 +49,6 @@ fun InsightScreen(onBack: () -> Unit) {
         "What is the purpose of JIRO?",
         "Who built JIRO?"
     )
-    val suggestions = listOf("How much did I focus this week?", "When am I most productive?", "How is my consistency?")
 
     fun answerFor(question: String): String {
         val prefs = context.getSharedPreferences("jiro_focus_history", android.content.Context.MODE_PRIVATE)
@@ -128,19 +127,6 @@ fun InsightScreen(onBack: () -> Unit) {
                                 messages.add(InsightMessage(answerFor(question), false))
                             }.padding(horizontal = 15.dp, vertical = 13.dp)) {
                             Text(question, color = Color(0xFFDCE7F8), fontSize = 12.sp)
-                        }
-                    }
-                    Spacer(Modifier.height(18.dp))
-                    Text("YOUR FOCUS INSIGHTS", color = InsightText, fontFamily = InsightPixel, fontSize = 10.sp, letterSpacing = .4.sp)
-                    suggestions.forEach { suggestion ->
-                        Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(17.dp))
-                            .background(Color(0xFF14243B).copy(alpha = .88f))
-                            .border(1.dp, Color(0xFF405A80).copy(alpha = .55f), RoundedCornerShape(17.dp))
-                            .clickable {
-                                messages.add(InsightMessage(suggestion, true))
-                                messages.add(InsightMessage(answerFor(suggestion), false))
-                            }.padding(horizontal = 15.dp, vertical = 13.dp)) {
-                            Text(suggestion, color = Color(0xFFDCE7F8), fontSize = 12.sp)
                         }
                     }
                     Spacer(Modifier.height(12.dp))
