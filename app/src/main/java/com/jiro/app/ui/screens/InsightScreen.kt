@@ -93,17 +93,6 @@ fun InsightScreen(onBack: () -> Unit) {
         "Who built JIRO?"
     )
 
-    fun askJiro(question: String) {
-        if (question.isBlank() || isThinking) return
-        messages.add(InsightMessage(question, true))
-        isThinking = true
-        scope.launch {
-            delay(2200)
-            messages.add(InsightMessage(answerFor(question), false))
-            isThinking = false
-        }
-    }
-
     fun answerFor(question: String): String {
         val prefs = context.getSharedPreferences("jiro_focus_history", android.content.Context.MODE_PRIVATE)
         val sessions = prefs.getStringSet("sessions", emptySet()).orEmpty()
@@ -141,6 +130,17 @@ fun InsightScreen(onBack: () -> Unit) {
                 if (parsed.isEmpty()) "No completed Focus sessions are recorded yet. Once you complete sessions, I can summarize your Focus progress."
                 else "You've completed " + parsed.size + " recorded Focus sessions for a total of " + totalHours + "h " + remainingMinutes + "m. Your current recorded activity spans " + days + " days."
             else -> "I can help with JIRO Focus, completed sessions, focus time, consistency, and productivity insights. Try asking about one of those topics."
+        }
+    }
+
+    fun askJiro(question: String) {
+        if (question.isBlank() || isThinking) return
+        messages.add(InsightMessage(question, true))
+        isThinking = true
+        scope.launch {
+            delay(2200)
+            messages.add(InsightMessage(answerFor(question), false))
+            isThinking = false
         }
     }
 
