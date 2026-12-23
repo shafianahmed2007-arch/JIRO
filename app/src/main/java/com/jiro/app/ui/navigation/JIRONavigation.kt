@@ -537,8 +537,6 @@ private fun ProfileScreen(repository: SupabaseAuthRepository, onLogout: () -> Un
                     }
                     Spacer(Modifier.height(105.dp))
                     Image(painter = painterResource(id = R.drawable.jiro_app_logo), contentDescription = "JIRO official logo", contentScale = ContentScale.Fit, modifier = Modifier.size(116.dp).shadow(22.dp, RoundedCornerShape(24.dp), ambientColor = Color(0xFF167BFF)))
-                    Text(" ", color = Color.Transparent, fontSize = 1.sp) //
-                        modifier = Modifier.shadow(22.dp, CircleShape, ambientColor = Color(0xFF167BFF)))
                     Spacer(Modifier.height(22.dp))
                     Text("About JIRO", color = Color.White, fontFamily = titleFont, fontSize = 23.sp)
                     Text("Focus Better, Live Better", color = accent, fontSize = 16.sp,
