@@ -64,7 +64,7 @@ private val SText = Color(0xFFF1F5FF)
 private val SMuted = Color(0xFF8FA4CC)
 private val SBright = Color(0xFF75A7FF)
 private val SPixel = FontFamily(Font(R.font.silkscreen_regular))
-private val ScheduleFont = FontFamily(Font(R.font.space_grotesk))
+private val ScheduleFont = FontFamily.SansSerif
 private data class FocusPlan(val id: Long, val title: String, val date: String, val start: String, val end: String, val enabled: Boolean)
 
 @Composable
@@ -111,18 +111,7 @@ fun ScheduleScreen() {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
-            drawCircle(Brush.radialGradient(listOf(Color(0xFF102F91).copy(.35f), Color.Transparent), Offset(w * .5f, h * .28f), w * .78f), w * .78f, Offset(w * .5f, h * .28f))
-            drawCircle(Brush.radialGradient(listOf(Color(0xFF09245F).copy(.26f), Color.Transparent), Offset(w, h), w * .72f), w * .72f, Offset(w, h))
-
-            // Very subtle geometric accents, matching the Welcome / Get Started atmosphere.
-            drawCircle(Color(0xFF568BFF).copy(alpha = .045f), radius = w * .24f, center = Offset(w * (.94f - .075f * shapePhase), h * (.20f + .055f * shapePhase)), style = Stroke(width = 1.2.dp.toPx()))
-            drawCircle(Color(0xFF568BFF).copy(alpha = .035f), radius = w * .34f, center = Offset(w * (.96f - .035f * shapePhase), h * (.18f + .025f * shapePhase)), style = Stroke(width = 1.dp.toPx()))
-            rotate(degrees = shapePhase * 42f, pivot = Offset(w * .16f, h * .58f)) {
-                drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .035f), topLeft = Offset(w * .05f, h * .48f), size = androidx.compose.ui.geometry.Size(w * .22f, w * .22f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
-            }
-            drawRoundRect(Color(0xFF6C9DFF).copy(alpha = .03f), topLeft = Offset(w * (.76f + .065f * shapePhase), h * (.66f - .055f * shapePhase)), size = androidx.compose.ui.geometry.Size(w * .15f, w * .15f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
-            drawCircle(Color(0xFF8CB8FF).copy(alpha = .07f), radius = 2.dp.toPx(), center = Offset(w * .13f, h * (.34f + .055f * shapePhase)))
-            drawCircle(Color(0xFF8CB8FF).copy(alpha = .06f), radius = 2.dp.toPx(), center = Offset(w * .86f, h * (.52f - .05f * shapePhase)))
+            // Keep the background clean: only small floating particles and soft light remain.
             // Floating dust motes: each particle drifts on its own slow path and softly pulses.
             repeat(14) { i ->
                 val seed = i.toFloat()
@@ -146,18 +135,6 @@ fun ScheduleScreen() {
                     )
                 }
             }
-            // Slow, soft blue nebula glows that drift independently behind the timer.
-            val glowShift = kotlin.math.sin(shapePhase * 6.283f) * 18.dp.toPx()
-            drawCircle(
-                Brush.radialGradient(listOf(Color(0xFF2D69FF).copy(alpha = .11f), Color.Transparent), Offset(w * .16f, h * .62f + glowShift), w * .24f),
-                radius = w * .24f,
-                center = Offset(w * .16f, h * .62f + glowShift)
-            )
-            drawCircle(
-                Brush.radialGradient(listOf(Color(0xFF6CA2FF).copy(alpha = .085f), Color.Transparent), Offset(w * .88f, h * .34f - glowShift), w * .20f),
-                radius = w * .20f,
-                center = Offset(w * .88f, h * .34f - glowShift)
-            )
         }
         CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(fontFamily=ScheduleFont)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=20.dp)) {
@@ -165,7 +142,7 @@ fun ScheduleScreen() {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.radialGradient(listOf(Color(0xFF164A9A).copy(alpha=headerGlow),Color(0xFF071733),Color.Transparent))).padding(top=10.dp,bottom=15.dp)) {
                 Text("JIRO",fontFamily=SPixel,color=SText,fontSize=17.sp,letterSpacing=2.sp)
                 Spacer(Modifier.height(19.dp))
-                Text("Scheduling",fontFamily=ScheduleFont,color=SText,fontSize=31.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=(-1.1).sp)
+                Text("Scheduling",fontFamily=ScheduleFont,color=SText,fontSize=29.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-0.55).sp)
                 Text("Plan your focus time.",color=Color(0xFF8499CE),fontSize=14.sp)
             }
             Spacer(Modifier.height(21.dp))
@@ -187,7 +164,7 @@ fun ScheduleScreen() {
                 Row(Modifier.fillMaxWidth().clip(CircleShape).background(Color(0xFF09162E)).padding(4.dp)) {
                     listOf("WEEKLY","MONTHLY").forEach { m ->
                         val chosen=mode==m
-                        Box(Modifier.weight(1f).clip(CircleShape).background(if(chosen) Brush.horizontalGradient(listOf(Color(0xFF287CFF),Color(0xFF1746B5))) else Brush.horizontalGradient(listOf(Color.Transparent,Color.Transparent))).clickable{mode=m}.padding(vertical=11.dp),contentAlignment=Alignment.Center) {
+                        Box(Modifier.weight(1f).clip(CircleShape).background(if(chosen) Brush.horizontalGradient(listOf(Color(0xFF287CFF),Color(0xFF1746B5))) else Brush.horizontalGradient(listOf(Color.Transparent,Color.Transparent))).clickable{month=YearMonth.from(selectedDate);mode=m}.padding(vertical=11.dp),contentAlignment=Alignment.Center) {
                             Text(m.lowercase().replaceFirstChar{it.uppercase()},color=if(chosen) Color.White else SMuted,fontSize=12.sp,fontWeight=if(chosen) FontWeight.SemiBold else FontWeight.Normal)
                         }
                     }
@@ -195,19 +172,19 @@ fun ScheduleScreen() {
                 Spacer(Modifier.height(17.dp))
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF142542)).border(1.dp,Color(0xFF355786),CircleShape).clickable{
-                        if(mode=="WEEKLY") selectedDate=selectedDate.minusWeeks(1) else { month=month.minusMonths(1); selectedDate=month.atDay(selectedDate.dayOfMonth.coerceAtMost(month.lengthOfMonth())) }; month=YearMonth.from(selectedDate)
+                        if(mode=="WEEKLY") { selectedDate=selectedDate.minusWeeks(1); month=YearMonth.from(selectedDate) } else { month=month.minusMonths(1); selectedDate=month.atDay(selectedDate.dayOfMonth.coerceAtMost(month.lengthOfMonth())) }
                     },contentAlignment=Alignment.Center){Icon(Icons.Rounded.ChevronLeft,null,tint=SText)}
                     Column(Modifier.weight(1f).padding(horizontal=5.dp).clip(RoundedCornerShape(12.dp)).clickable{
                         val c=Calendar.getInstance().apply{set(selectedDate.year,selectedDate.monthValue-1,selectedDate.dayOfMonth)}
                         DatePickerDialog(context,{_,y,m,d->selectedDate=LocalDate.of(y,m+1,d);month=YearMonth.from(selectedDate)},c.get(Calendar.YEAR),c.get(Calendar.MONTH),c.get(Calendar.DAY_OF_MONTH)).show()
                     }.padding(horizontal=4.dp,vertical=3.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                         AnimatedContent(targetState=if(mode=="WEEKLY") selectedDate.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)) else month.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)),transitionSpec={ fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },label="monthTitle") { value ->
-                            Text(value,color=SText,fontSize=16.sp,fontWeight=FontWeight.SemiBold,maxLines=1,softWrap=false,overflow=TextOverflow.Ellipsis)
+                            Text(value,color=SText,fontSize=15.sp,fontWeight=FontWeight.Medium,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
                         }
                         Text("Tap to choose date",color=SMuted,fontSize=9.sp,maxLines=1)
                     }
                     Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF142542)).border(1.dp,Color(0xFF355786),CircleShape).clickable{
-                        if(mode=="WEEKLY") selectedDate=selectedDate.plusWeeks(1) else { month=month.plusMonths(1); selectedDate=month.atDay(selectedDate.dayOfMonth.coerceAtMost(month.lengthOfMonth())) }; month=YearMonth.from(selectedDate)
+                        if(mode=="WEEKLY") { selectedDate=selectedDate.plusWeeks(1); month=YearMonth.from(selectedDate) } else { month=month.plusMonths(1); selectedDate=month.atDay(selectedDate.dayOfMonth.coerceAtMost(month.lengthOfMonth())) }
                     },contentAlignment=Alignment.Center){Icon(Icons.Rounded.ChevronRight,null,tint=SText)}
                 }
                 Spacer(Modifier.height(17.dp))
@@ -239,7 +216,7 @@ fun ScheduleScreen() {
                             val date=if(valid) month.atDay(n) else null
                             val marked=date!=null&&plans.any{it.enabled&&it.date==date.toString()}
                             val selected=date==selectedDate
-                            Box(Modifier.weight(1f).height(43.dp).padding(2.dp).clip(RoundedCornerShape(11.dp)).background(if(selected) Brush.verticalGradient(listOf(Color(0xFF347EFF),Color(0xFF1746B5))) else Brush.verticalGradient(listOf(Color.Transparent,Color.Transparent))).clickable(enabled=valid){selectedDate=date!!},contentAlignment=Alignment.Center){
+                            Box(Modifier.weight(1f).height(43.dp).padding(2.dp).clip(RoundedCornerShape(11.dp)).background(if(selected) Brush.verticalGradient(listOf(Color(0xFF347EFF),Color(0xFF1746B5))) else Brush.verticalGradient(listOf(Color.Transparent,Color.Transparent))).clickable(enabled=valid){selectedDate=date!!;month=YearMonth.from(date!!)},contentAlignment=Alignment.Center){
                                 if(valid) Column(horizontalAlignment=Alignment.CenterHorizontally){Text(n.toString(),color=SText,fontSize=12.sp,fontWeight=if(selected) FontWeight.Bold else FontWeight.Normal);Spacer(Modifier.height(3.dp));Box(Modifier.size(4.dp).background(if(marked) SBright else Color.Transparent,CircleShape))}
                             }
                         }
