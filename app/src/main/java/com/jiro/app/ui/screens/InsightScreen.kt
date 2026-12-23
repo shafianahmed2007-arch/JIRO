@@ -1,5 +1,10 @@
 package com.jiro.app.ui.screens
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jiro.app.R
 import java.util.Locale
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val InsightPixel = FontFamily(Font(R.font.silkscreen_regular))
 private val InsightText = Color(0xFFF1F5FF)
@@ -40,15 +47,62 @@ private val InsightMuted = Color(0xFF9AAED0)
 private data class InsightMessage(val text: String, val fromUser: Boolean)
 
 @Composable
+private fun ThinkingBubble() {
+    val transition = rememberInfiniteTransition(label = "jiroThinking")
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+        Row(
+            modifier = Modifier.clip(RoundedCornerShape(18.dp))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF172943), Color(0xFF111C2D))))
+                .border(1.dp, Color(0xFF536F9A).copy(alpha = .38f), RoundedCornerShape(18.dp))
+                .padding(horizontal = 15.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Bot is thinking", color = InsightMuted, fontSize = 12.sp)
+            Spacer(Modifier.width(9.dp))
+            repeat(3) { index ->
+                val progress by transition.animateFloat(
+                    initialValue = 0f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 520, delayMillis = index * 150),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "thinkingDot$index"
+                )
+                Box(
+                    Modifier.padding(horizontal = 2.dp)
+                        .offset(y = (-4f * progress).dp)
+                        .size(5.dp)
+                        .background(Color(0xFF78A9FF).copy(alpha = .35f + .65f * progress), CircleShape)
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun InsightScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val messages = remember { mutableStateListOf<InsightMessage>() }
     var input by remember { mutableStateOf("") }
+    var isThinking by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val faqQuestions = listOf(
         "What is JIRO?",
         "What is the purpose of JIRO?",
         "Who built JIRO?"
     )
+
+    fun askJiro(question: String) {
+        if (question.isBlank() || isThinking) return
+        messages.add(InsightMessage(question, true))
+        isThinking = true
+        scope.launch {
+            delay(2200)
+            messages.add(InsightMessage(answerFor(question), false))
+            isThinking = false
+        }
+    }
 
     fun answerFor(question: String): String {
         val prefs = context.getSharedPreferences("jiro_focus_history", android.content.Context.MODE_PRIVATE)
@@ -122,10 +176,7 @@ fun InsightScreen(onBack: () -> Unit) {
                         Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(17.dp))
                             .background(Color(0xFF14243B).copy(alpha = .88f))
                             .border(1.dp, Color(0xFF405A80).copy(alpha = .55f), RoundedCornerShape(17.dp))
-                            .clickable {
-                                messages.add(InsightMessage(question, true))
-                                messages.add(InsightMessage(answerFor(question), false))
-                            }.padding(horizontal = 15.dp, vertical = 13.dp)) {
+                            .clickable { askJiro(question) }.padding(horizontal = 15.dp, vertical = 13.dp)) {
                             Text(question, color = Color(0xFFDCE7F8), fontSize = 12.sp)
                         }
                     }
@@ -142,6 +193,9 @@ fun InsightScreen(onBack: () -> Unit) {
                                 Text(message.text, color = InsightText, fontSize = 13.sp, lineHeight = 20.sp)
                             }
                         }
+                    }
+                    item {
+                        if (isThinking) ThinkingBubble()
                     }
                 }
             }
@@ -163,9 +217,8 @@ fun InsightScreen(onBack: () -> Unit) {
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFF527EBB), Color(0xFF294A7A)))).clickable {
                     val question = input.trim()
-                    if (question.isNotEmpty()) {
-                        messages.add(InsightMessage(question, true))
-                        messages.add(InsightMessage(answerFor(question), false))
+                    if (question.isNotEmpty() && !isThinking) {
+                        askJiro(question)
                         input = ""
                     }
                 }, contentAlignment = Alignment.Center) {
