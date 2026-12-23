@@ -218,7 +218,6 @@ fun ScheduleScreen() {
                         }
                     }
                 }
-                }
             }
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
