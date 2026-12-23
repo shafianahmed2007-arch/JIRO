@@ -64,7 +64,7 @@ private val SText = Color(0xFFF1F5FF)
 private val SMuted = Color(0xFF8FA4CC)
 private val SBright = Color(0xFF75A7FF)
 private val SPixel = FontFamily(Font(R.font.silkscreen_regular))
-private val ScheduleFont = FontFamily.SansSerif
+private val ScheduleFont = FontFamily(Font(R.font.space_grotesk))
 private data class FocusPlan(val id: Long, val title: String, val date: String, val start: String, val end: String, val enabled: Boolean)
 
 @Composable
@@ -142,7 +142,7 @@ fun ScheduleScreen() {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.radialGradient(listOf(Color(0xFF164A9A).copy(alpha=headerGlow),Color(0xFF071733),Color.Transparent))).padding(top=6.dp,bottom=9.dp)) {
                 Text("JIRO",fontFamily=SPixel,color=SText,fontSize=17.sp,letterSpacing=2.sp)
                 Spacer(Modifier.height(12.dp))
-                Text("Scheduling",fontFamily=ScheduleFont,color=SText,fontSize=29.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-0.55).sp)
+                Text("Scheduling",fontFamily=FontFamily.SansSerif,color=SText,fontSize=29.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=(-1.1).sp)
                 Text("Plan your focus time.",color=Color(0xFF8499CE),fontSize=14.sp)
             }
             Spacer(Modifier.height(12.dp))
